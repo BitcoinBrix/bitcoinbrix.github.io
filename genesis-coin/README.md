@@ -4,6 +4,10 @@ A brick-built Bitcoin coin on a display stand. The coin is 48 studs across. The 
 
 Designed by Alistair (Bitcoin Brix).
 
+<img src="images/genesis-coin-alpha1-built.jpg" alt="The built Genesis Coin: an orange brick-built coin with a white Bitcoin symbol, on a black stand" width="420">
+
+*The first build, alpha 1.*
+
 ## Versions
 
 | Version | Date | Pieces | Status | Folder |

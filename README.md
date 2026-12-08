@@ -8,6 +8,10 @@ Designed by Alistair (Bitcoin Brix). This repository is the home of the project 
 
 A brick-built Bitcoin coin for display, around 2,500 pieces. Everything is in [`genesis-coin/`](genesis-coin/).
 
+<img src="genesis-coin/images/genesis-coin-alpha1-built.jpg" alt="The built Genesis Coin: an orange brick-built coin with a white Bitcoin symbol, on a black stand" width="420">
+
+*The first build, alpha 1.*
+
 | Version | Pieces | Status | 3D design page |
 |---|---|---|---|
 | [alpha 1](genesis-coin/alpha1/) | 2,667 | Built | [Open](https://bitcoinbrix.github.io/genesis-coin/alpha1/bitcoin-genesis-coin-alpha1-design.html) |
