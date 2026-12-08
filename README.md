@@ -27,6 +27,13 @@ Each folder has the design page (3D viewer and parts list) and a BrickLink wante
 
 The full list of problems found on the first build is in [alpha 1](genesis-coin/alpha1/); what alpha 2 changes in response is in [alpha 2](genesis-coin/alpha2/).
 
+## The website
+
+This repository is also the website. `index.html` is the landing page, and it is plain static HTML with no build step, so it can be served as it is:
+
+- GitHub Pages serves it at [bitcoinbrix.github.io](https://bitcoinbrix.github.io).
+- Vercel can import this repository directly. `vercel.json` tells it there is no framework and nothing to build.
+
 ## Licence
 
 Copyright © 2026 Alistair (Bitcoin Brix).

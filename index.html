@@ -1,0 +1,328 @@
+<!doctype html>
+<!--
+  Bitcoin Brix
+  Copyright (c) 2026 Alistair (Bitcoin Brix), https://bitcoinbrix.com
+  Licensed under CC BY-NC-SA 4.0: https://creativecommons.org/licenses/by-nc-sa/4.0/
+  LEGO(R) is a trademark of the LEGO Group, which does not sponsor, authorise or endorse this project.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bitcoin Brix: the Genesis Coin, a brick-built Bitcoin</title>
+<meta name="description" content="The Genesis Coin is a brick-built Bitcoin coin of about 2,500 pieces, with the blockchain rising inside it. Instructions, parts lists and design files are free for personal, non-commercial use.">
+<meta name="author" content="Alistair (Bitcoin Brix)">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Bitcoin Brix: the Genesis Coin">
+<meta property="og:description" content="A brick-built Bitcoin coin with the blockchain rising inside it. Free to build, not for sale.">
+<meta property="og:image" content="https://bitcoinbrix.github.io/genesis-coin/images/genesis-coin-alpha1-built.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+:root{
+  --orange:#F7931A;        /* Bitcoin orange: the face of the coin */
+  --rim:#A95500;           /* Dark Orange: the rim */
+  --black:#15181B;         /* Black: the stand */
+  --white:#F2F3F2;         /* White: the ₿ panel */
+  --gold:#AA7F2E;          /* Pearl Gold: genesis block and halving marks */
+  --grey:#A0A5A9;          /* Light Bluish Gray: hash links */
+  --stud:8px;              /* one stud; all spacing is a multiple of it */
+  --display:"Bricolage Grotesque","Arial Narrow",system-ui,sans-serif;
+  --body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--white);color:var(--black);font-family:var(--body);font-size:18px;line-height:1.55}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1.5px}
+a:focus-visible,.btn:focus-visible{outline:3px solid var(--black);outline-offset:3px}
+.stand a:focus-visible{outline-color:var(--orange)}
+.wrap{max-width:1160px;margin:0 auto;padding-inline:calc(var(--stud)*3)}
+h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:-.02em;line-height:1;margin:0;text-wrap:balance}
+h2{font-size:clamp(34px,4.6vw,56px)}
+h3{font-size:22px;letter-spacing:-.01em;line-height:1.15}
+p{margin:0}
+.lead{font-size:clamp(20px,2.1vw,25px);line-height:1.4;max-width:30ch}
+.measure{max-width:62ch}
+
+/* ---------- the face of the coin ---------- */
+.face{background:var(--orange)}
+.bar{display:flex;justify-content:space-between;align-items:baseline;gap:calc(var(--stud)*3);padding-block:calc(var(--stud)*3)}
+.name{font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:-.01em;text-decoration:none}
+.bar nav{display:flex;gap:calc(var(--stud)*3);font-weight:500;font-size:16px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:calc(var(--stud)*7);align-items:end;padding-block:calc(var(--stud)*5) 0}
+.hero-text{padding-bottom:calc(var(--stud)*10);display:flex;flex-direction:column;gap:calc(var(--stud)*4)}
+h1{font-size:clamp(64px,11.5vw,168px);line-height:.86;letter-spacing:-.045em}
+.actions{display:flex;flex-wrap:wrap;gap:calc(var(--stud)*2)}
+.btn{display:inline-block;font-weight:600;font-size:17px;text-decoration:none;padding:calc(var(--stud)*1.75) calc(var(--stud)*3);border:2px solid var(--black);border-radius:2px}
+.btn-solid{background:var(--black);color:var(--white)}
+.btn:hover{background:var(--white);color:var(--black)}
+.facts{display:flex;flex-wrap:wrap;gap:calc(var(--stud)*1) calc(var(--stud)*5);margin:0;padding:0;list-style:none;font-size:16px}
+.facts b{font-family:var(--display);font-weight:800;font-size:26px;display:block;line-height:1.1}
+.photo{margin:0;align-self:end}
+.photo img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 62%;border:calc(var(--stud)*1) solid var(--black);border-bottom:0;border-radius:2px 2px 0 0}
+.photo figcaption{background:var(--black);color:var(--white);font-size:14px;padding:calc(var(--stud)*1) calc(var(--stud)*2)}
+
+/* ---------- inside the coin ---------- */
+.inside{padding-block:calc(var(--stud)*14)}
+.inside-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:calc(var(--stud)*10);margin-top:calc(var(--stud)*8);align-items:start}
+.tower{--step:calc(var(--stud)*4);list-style:none;margin:0;padding:0}
+.tower > li{max-width:360px}
+.block{padding:calc(var(--stud)*2.5) calc(var(--stud)*3);border:2px solid var(--black);border-radius:2px}
+.block p{font-size:16px;line-height:1.45;margin-top:calc(var(--stud)*.75)}
+.block-next{background:#fff;border-style:dashed}
+.block-chain{background:var(--orange)}
+.block-genesis{background:#C89A3E}
+.tower > li:nth-child(1){margin-left:calc(var(--step)*3)}
+.tower > li:nth-child(2){margin-left:calc(var(--step)*2)}
+.tower > li:nth-child(3){margin-left:calc(var(--step)*1)}
+.link{display:block;width:calc(var(--stud)*9);height:calc(var(--stud)*4);margin-left:calc(var(--stud)*5);background:var(--grey);border-inline:2px solid var(--black)}
+.link span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.mempool{display:flex;gap:6px;margin:calc(var(--stud)*1.5) 0 0 0;padding:0;list-style:none}
+.mempool i{width:var(--stud);height:var(--stud);border-radius:50%;border:1.5px solid var(--black);display:block}
+.tower-note{font-size:15px;max-width:44ch;margin-top:calc(var(--stud)*2)}
+.parts{display:grid;gap:calc(var(--stud)*5);margin:0;padding:0;list-style:none}
+.parts p{font-size:17px;margin-top:calc(var(--stud)*1);max-width:46ch}
+.sw{display:inline-block;width:14px;height:14px;border-radius:50%;border:1.5px solid var(--black);margin-right:10px;vertical-align:1px}
+
+/* ---------- versions ---------- */
+.versions{padding-block:0 calc(var(--stud)*14)}
+.versions .measure{margin-top:calc(var(--stud)*3)}
+.table{margin-top:calc(var(--stud)*6);overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:17px;min-width:640px}
+th{text-align:left;font-weight:600;font-size:15px;padding:0 calc(var(--stud)*3) calc(var(--stud)*1.5) 0;border-bottom:2px solid var(--black)}
+td{padding:calc(var(--stud)*2.5) calc(var(--stud)*3) calc(var(--stud)*2.5) 0;border-bottom:1px solid #c9cdd1;vertical-align:top}
+td:first-child{font-family:var(--display);font-weight:800;font-size:22px;white-space:nowrap}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+td ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+
+/* ---------- notes ---------- */
+.notes{background:var(--rim);color:#fff;padding-block:calc(var(--stud)*12)}
+.notes-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:calc(var(--stud)*8);align-items:start}
+.notes ol{margin:0;padding-left:1.2em;display:grid;gap:calc(var(--stud)*3);font-size:19px;max-width:54ch}
+.notes .more{margin-top:calc(var(--stud)*4);font-size:17px}
+
+/* ---------- licence ---------- */
+.licence{padding-block:calc(var(--stud)*14)}
+.licence-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--stud)*8);margin-top:calc(var(--stud)*6)}
+.licence ul{margin:calc(var(--stud)*2) 0 0;padding-left:1.1em;display:grid;gap:calc(var(--stud)*1)}
+.licence .small{margin-top:calc(var(--stud)*6);font-size:16px}
+
+/* ---------- the stand ---------- */
+.stand{background:var(--black);color:var(--white);padding-block:calc(var(--stud)*8) calc(var(--stud)*6)}
+.plate{border:2px solid #3a4046;border-radius:2px;padding:calc(var(--stud)*3) calc(var(--stud)*4);display:grid;grid-template-columns:auto 1fr;gap:calc(var(--stud)*1) calc(var(--stud)*5);align-items:center}
+.plate strong{font-family:var(--display);font-weight:800;font-size:clamp(30px,4vw,46px);letter-spacing:-.01em;grid-row:span 2}
+.plate .when{color:var(--orange);font-weight:600}
+.plate .headline{font-family:Georgia,"Times New Roman",serif;font-style:italic;color:#c3c9cf}
+.fine{margin-top:calc(var(--stud)*5);display:grid;gap:calc(var(--stud)*1.5);font-size:15px;color:#c3c9cf;max-width:80ch}
+.fine a{color:var(--white)}
+
+@media (max-width:860px){
+  body{font-size:17px}
+  .hero{grid-template-columns:1fr;gap:calc(var(--stud)*5)}
+  .hero-text{padding-bottom:0}
+  .photo{max-width:440px}
+  .inside,.licence{padding-block:calc(var(--stud)*9)}
+  .inside-grid,.notes-grid,.licence-grid{grid-template-columns:1fr;gap:calc(var(--stud)*6)}
+  .tower{--step:calc(var(--stud)*2)}
+  .versions{padding-bottom:calc(var(--stud)*9)}
+  .notes{padding-block:calc(var(--stud)*8)}
+  .plate{grid-template-columns:1fr}
+  .plate strong{grid-row:auto}
+  .bar nav{gap:calc(var(--stud)*2)}
+}
+</style>
+</head>
+<body>
+
+<header class="face">
+  <div class="wrap">
+    <div class="bar">
+      <a class="name" href="/">Bitcoin Brix</a>
+      <nav aria-label="Sections">
+        <a href="#inside">Inside</a>
+        <a href="#files">Files</a>
+        <a href="https://github.com/BitcoinBrix/bitcoinbrix.github.io">GitHub</a>
+      </nav>
+    </div>
+    <div class="hero">
+      <div class="hero-text">
+        <h1>Genesis Coin</h1>
+        <p class="lead">A Bitcoin coin you build from bricks, with the blockchain rising inside it. Free to build. Not for sale.</p>
+        <div class="actions">
+          <a class="btn btn-solid" href="genesis-coin/alpha2/bitcoin-genesis-coin-alpha2-design.html">Open the 3D model</a>
+          <a class="btn" href="#files">Get the files</a>
+        </div>
+        <ul class="facts">
+          <li><b>2,539</b> pieces</li>
+          <li><b>42 cm</b> tall</li>
+          <li><b>48 studs</b> across</li>
+        </ul>
+      </div>
+      <figure class="photo">
+        <img src="genesis-coin/images/genesis-coin-alpha1-built.jpg" width="1502" height="2184" alt="The built Genesis Coin: an orange brick-built coin with a white Bitcoin symbol, standing on a black base. Orange blocks show through the openings of the symbol.">
+        <figcaption>The first build, alpha 1</figcaption>
+      </figure>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="inside" id="inside">
+    <div class="wrap">
+      <h2>What is inside the coin</h2>
+      <div class="inside-grid">
+        <div>
+          <ol class="tower" reversed aria-label="The tower of blocks, from the top down">
+            <li>
+              <div class="block block-next">
+                <h3>The next block</h3>
+                <p>A clear cube at the top of the tower. Not yet confirmed.</p>
+              </div>
+              <span class="link"><span>Hash link</span></span>
+            </li>
+            <li>
+              <div class="block block-chain">
+                <h3>The chain</h3>
+                <p>Nine transparent orange blocks. Each one steps a stud to the right, so the tower leans with the ₿.</p>
+              </div>
+              <span class="link"><span>Hash link</span></span>
+            </li>
+            <li>
+              <div class="block block-genesis">
+                <h3>The genesis block</h3>
+                <p>A gold block at the foot of the chain.</p>
+              </div>
+              <ul class="mempool" aria-hidden="true">
+                <li><i style="background:#F08F1C"></i></li><li><i style="background:#AEEFEC"></i></li><li><i style="background:#84B68D"></i></li><li><i style="background:#fff"></i></li><li><i style="background:#F08F1C"></i></li><li><i style="background:#84B68D"></i></li><li><i style="background:#AEEFEC"></i></li>
+              </ul>
+            </li>
+          </ol>
+          <p class="tower-note">The grey brick between each pair of blocks is the hash link. It is the only thing holding a block to its parent. The loose round plates around the foot of the tower are the mempool: transactions waiting for a block.</p>
+        </div>
+        <ul class="parts">
+          <li>
+            <h3><i class="sw" style="background:var(--white)"></i>The ₿</h3>
+            <p>Its own white panel, built upright so every straight edge sits on the stud grid and every curve is a true quarter circle. Two turntables hold it at the logo's 14° lean.</p>
+          </li>
+          <li>
+            <h3><i class="sw" style="background:var(--gold)"></i>The halvings</h3>
+            <p>Four gold marks across the top of the rim, one for each halving so far: 2012, 2016, 2020 and 2024.</p>
+          </li>
+          <li>
+            <h3><i class="sw" style="background:var(--orange)"></i>The back slot</h3>
+            <p>A slot in the back wall follows the lean of the tower, framed in gold, so light comes through the blocks.</p>
+          </li>
+          <li>
+            <h3><i class="sw" style="background:var(--black)"></i>The nameplate</h3>
+            <p>Block 0, 3 January 2009, with the newspaper headline Satoshi left in the genesis block.</p>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="versions" id="files">
+    <div class="wrap">
+      <h2>Versions and files</h2>
+      <p class="measure">These are alpha designs, so expect changes. Each design page has a 3D viewer you can turn and take apart layer by layer, and the full parts list. A wanted list is a file you upload to BrickLink to buy the parts.</p>
+      <div class="table">
+        <table>
+          <thead>
+            <tr><th scope="col">Version</th><th scope="col">Pieces</th><th scope="col">Status</th><th scope="col">Files</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Alpha 2</td>
+              <td class="num">2,539</td>
+              <td>Roof section built. The rest is designed and checked on screen, not yet built.</td>
+              <td><ul>
+                <li><a href="genesis-coin/alpha2/bitcoin-genesis-coin-alpha2-design.html">Design page with 3D viewer</a></li>
+                <li><a href="genesis-coin/alpha2/bitcoin-genesis-coin-alpha2-wantedlist.xml" download>Wanted list (XML)</a></li>
+                <li><a href="https://github.com/BitcoinBrix/bitcoinbrix.github.io/tree/main/genesis-coin/alpha2">What changed, and why</a></li>
+              </ul></td>
+            </tr>
+            <tr>
+              <td>Alpha 1</td>
+              <td class="num">2,667</td>
+              <td>Built. Frozen.</td>
+              <td><ul>
+                <li><a href="genesis-coin/alpha1/bitcoin-genesis-coin-alpha1-design.html">Design page with 3D viewer</a></li>
+                <li><a href="genesis-coin/alpha1/bitcoin-genesis-coin-alpha1-wantedlist.xml" download>Wanted list (XML)</a></li>
+                <li><a href="https://github.com/BitcoinBrix/bitcoinbrix.github.io/tree/main/genesis-coin/alpha1">Problems found on the first build</a></li>
+              </ul></td>
+            </tr>
+            <tr>
+              <td>Roof kit</td>
+              <td class="num">159</td>
+              <td>Built. Rebuilds the roof of a finished alpha 1; 27 plates to buy.</td>
+              <td><ul>
+                <li><a href="genesis-coin/alpha1-roof-kit/alpha1-roof-kit-wantedlist.xml" download>Wanted list (XML)</a></li>
+                <li><a href="https://github.com/BitcoinBrix/bitcoinbrix.github.io/tree/main/genesis-coin/alpha1-roof-kit">What it involves</a></li>
+              </ul></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="measure">The building instructions and the Studio model files are still to be added.</p>
+    </div>
+  </section>
+
+  <section class="notes">
+    <div class="wrap notes-grid">
+      <h2>Notes from the first build</h2>
+      <div>
+        <ol>
+          <li>The roof section was too fragile in alpha 1: pieces at the top of the rim were held by a single point of contact. I rebuilt it to the alpha 2 roof, which is what the roof kit does.</li>
+          <li>I added a brace to steady the tower of blocks: one orange 1×6 plate from a tower block to the wall. It works, but it could be improved.</li>
+        </ol>
+        <p class="more"><a href="https://github.com/BitcoinBrix/bitcoinbrix.github.io/tree/main/genesis-coin/alpha1">Read every problem found on the first build</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="licence">
+    <div class="wrap">
+      <h2>Free to build, not to sell</h2>
+      <div class="licence-grid">
+        <div>
+          <h3>You may</h3>
+          <ul>
+            <li>build the models for yourself</li>
+            <li>copy and share the files</li>
+            <li>change the designs and share your versions</li>
+          </ul>
+        </div>
+        <div>
+          <h3>As long as you</h3>
+          <ul>
+            <li>credit Bitcoin Brix and link back here</li>
+            <li>do not sell the designs, the instructions, or kits and built models made from them</li>
+            <li>share anything you adapt under the same licence</li>
+          </ul>
+        </div>
+      </div>
+      <p class="small measure">This is a summary of the <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">Creative Commons BY-NC-SA 4.0 licence</a> and does not replace it. For commercial use, ask first by <a href="https://github.com/BitcoinBrix/bitcoinbrix.github.io/issues">opening an issue on GitHub</a>.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="stand">
+  <div class="wrap">
+    <div class="plate">
+      <strong>Bitcoin</strong>
+      <span class="when">Block 0, 3 January 2009</span>
+      <span class="headline">“Chancellor on brink of second bailout for banks”</span>
+    </div>
+    <div class="fine">
+      <p>© 2026 Alistair (Bitcoin Brix). Designs, instructions and this site are licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Source on <a href="https://github.com/BitcoinBrix/bitcoinbrix.github.io">GitHub</a>.</p>
+      <p>LEGO® is a trademark of the LEGO Group, which does not sponsor, authorise or endorse this project. The Bitcoin logo is in the public domain.</p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
