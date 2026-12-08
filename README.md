@@ -2,7 +2,7 @@
 
 Brick-built Bitcoin models. The instructions, parts lists and design files are free for personal, non-commercial use.
 
-Designed by Alistair (Bitcoin Brix). This repository is the home of the project and will also serve [bitcoinbrix.com](https://bitcoinbrix.com).
+Designed by Alistair (Bitcoin Brix). The website is [bitcoinbrix.com](https://www.bitcoinbrix.com), served from this repository.
 
 ## Genesis Coin
 
@@ -31,8 +31,8 @@ The full list of problems found on the first build is in [alpha 1](genesis-coin/
 
 This repository is also the website. `index.html` is the landing page, and it is plain static HTML with no build step, so it can be served as it is:
 
-- GitHub Pages serves it at [bitcoinbrix.github.io](https://bitcoinbrix.github.io).
-- Vercel can import this repository directly. `vercel.json` tells it there is no framework and nothing to build.
+- Vercel serves it at [bitcoinbrix.com](https://www.bitcoinbrix.com) and redeploys on every push to `main`. `vercel.json` tells it there is no framework and nothing to build.
+- GitHub Pages also serves it at [bitcoinbrix.github.io](https://bitcoinbrix.github.io).
 
 ## Licence
 
