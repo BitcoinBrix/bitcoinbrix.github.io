@@ -1,0 +1,806 @@
+<!doctype html>
+<!--
+  Bitcoin Genesis Coin design page
+  Copyright (c) 2026 Alistair (Bitcoin Brix), https://bitcoinbrix.com
+  Licensed under CC BY-NC-SA 4.0: https://creativecommons.org/licenses/by-nc-sa/4.0/
+  LEGO(R) is a trademark of the LEGO Group, which does not sponsor, authorise or endorse this project.
+-->
+<html><head><meta charset=utf8><meta name=author content="Alistair (Bitcoin Brix)"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Bitcoin Genesis Coin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --ground:#ECEEF1; --panel:#FFFFFF; --ink:#15181C; --muted:#5B636D; --line:#D4D9DF;
+  --accent:#C96404; --chip:#F3F5F7; --good:#1E7A46;
+  --stage:#0D0F12; --stage-ink:#E9ECEF; --stage-muted:#8C959F; --stage-chip:rgba(255,255,255,.08); --stage-line:rgba(255,255,255,.14);
+  --display:"Bricolage Grotesque","Arial Narrow",system-ui,sans-serif;
+  --body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){--ground:#0F1114;--panel:#181B1F;--ink:#ECEEF1;--muted:#99A2AC;--line:#2A2F36;--accent:#F7931A;--chip:#20242A;--good:#5BC98A;color-scheme:dark}
+}
+:root[data-theme="dark"]{--ground:#0F1114;--panel:#181B1F;--ink:#ECEEF1;--muted:#99A2AC;--line:#2A2F36;--accent:#F7931A;--chip:#20242A;--good:#5BC98A;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;padding-inline:16px;padding-block:28px 56px}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+header{display:flex;flex-direction:column;gap:6px;max-width:66ch}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(34px,6vw,58px);line-height:1;letter-spacing:-.02em;margin:0;text-wrap:balance}
+header p{margin:6px 0 0;color:var(--muted)}
+
+.stage{position:relative;background:radial-gradient(120% 90% at 50% 20%,#1D2229 0%,var(--stage) 62%);border-radius:14px;overflow:hidden;color:var(--stage-ink)}
+#view{display:block;width:100%;height:clamp(440px,66vh,720px);touch-action:none;cursor:grab}
+#view:active{cursor:grabbing}
+.hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:14px 16px;pointer-events:none;flex-wrap:wrap}
+.hud .tag{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--stage-muted)}
+.hud .hint{font-size:12px;color:var(--stage-muted)}
+.bar{display:flex;flex-direction:column;gap:12px;padding:14px 16px 16px;border-top:1px solid var(--stage-line)}
+.bar-row{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:inherit;font-size:13px;font-weight:600;color:var(--stage-ink);background:var(--stage-chip);border:1px solid var(--stage-line);border-radius:999px;padding:6px 13px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:#F7931A;border-color:#F7931A;color:#1A1206}
+.seg button:focus-visible,input[type=range]:focus-visible,select:focus-visible{outline:2px solid #F7931A;outline-offset:2px}
+.layer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.layer label{font-family:var(--mono);font-size:12px;color:var(--stage-ink);white-space:nowrap;font-variant-numeric:tabular-nums;min-width:22ch}
+.layer label span{color:#F7931A}
+.layer input{flex:1;min-width:160px;accent-color:#F7931A}
+.layer .added{font-family:var(--mono);font-size:12px;color:var(--stage-muted);font-variant-numeric:tabular-nums}
+
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:24px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+.col{display:flex;flex-direction:column;gap:24px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+h2{font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:-.01em;margin:0 0 12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.stat b{display:block;font-family:var(--display);font-weight:800;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--muted)}
+.stat.ok b{color:var(--good)}
+.details{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.details li{display:grid;grid-template-columns:18px 1fr;gap:12px;align-items:start}
+.details b{display:block;font-weight:600}
+.details span{color:var(--muted);font-size:14px}
+.sw{width:16px;height:16px;border-radius:4px;border:1px solid rgba(128,128,128,.45);flex:none;margin-top:3px;display:inline-block}
+.check{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:14px}
+.check li{display:grid;grid-template-columns:auto 1fr;gap:10px}
+.check b{font-family:var(--mono);font-size:13px;color:var(--good);font-variant-numeric:tabular-nums;white-space:nowrap}
+.check span{color:var(--muted)}
+.ptools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.ptools h2{margin:0}
+select{font:inherit;font-size:14px;color:var(--ink);background:var(--chip);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.tbl{overflow-x:auto;max-height:600px;overflow-y:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{position:sticky;top:0;background:var(--panel);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding:0 8px 8px 0;border-bottom:1px solid var(--line)}
+td{padding:7px 8px 7px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n,th.n{padding-left:12px;text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;padding-right:0}
+.cname{display:flex;align-items:center;gap:9px;white-space:nowrap}
+.cname .sw{margin-top:0}
+.mono{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.ptotal{font-size:13px;color:var(--muted);margin:10px 0 0;font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--muted);margin:12px 0 0}
+.xml{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+.btn{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:8px;padding:8px 14px;cursor:pointer}
+.btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.xmlbox{width:100%;height:120px;margin-top:10px;font-family:var(--mono);font-size:11px;background:var(--chip);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
+.fallback{padding:40px 20px;text-align:center;color:var(--stage-muted)}
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow" id="eyebrow">Brick-built display model</span>
+    <h1>Bitcoin Genesis Coin</h1>
+    <p>A 48-stud Bitcoin coin on a display stand. The ₿ is its own white panel, built upright so every straight edge lies exactly on the stud grid and every curve is a true quarter circle, then mounted on two turntables at the logo's 14° lean. Behind its openings, a tower of glowing blocks rises from the mempool.</p>
+  </header>
+
+  <section class="stage" aria-label="3D model viewer">
+    <canvas id="view" aria-label="3D view of the brick-built Bitcoin coin. Drag to rotate, pinch or scroll to zoom."></canvas>
+    <div class="hud"><span class="tag" id="hudTag">¾ view</span><span class="hint">Drag to rotate · scroll or pinch to zoom</span></div>
+    <div class="bar">
+      <div class="bar-row">
+        <div class="seg" role="group" aria-label="Camera">
+          <button type="button" id="vFront">Front</button>
+          <button type="button" id="vAngle" aria-pressed="true">¾ view</button>
+          <button type="button" id="vBack">Back</button>
+        </div>
+        <div class="seg" role="group" aria-label="Display">
+          <button type="button" id="tCut" aria-pressed="false">Cutaway</button>
+          <button type="button" id="tTiles" aria-pressed="true">Smooth tiles</button>
+          <button type="button" id="tSpin" aria-pressed="true">Spin</button>
+        </div>
+      </div>
+      <div class="layer">
+        <label for="layer" id="layerLbl">Course 43 of 43</label>
+        <input type="range" id="layer" min="1" max="43" value="43">
+        <span class="added" id="layerAdd"></span>
+      </div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <div class="col">
+      <div class="panel">
+        <h2>What's inside</h2>
+        <div class="stats">
+          <div class="stat"><b id="sPieces">0</b><span>pieces</span></div>
+          <div class="stat"><b id="sH">0</b><span>cm tall</span></div>
+          <div class="stat"><b id="sCost">€0</b><span>parts, est.</span></div>
+        </div>
+        <ul class="details">
+          <li><i class="sw" style="background:#AA7F2E"></i><div><b>Genesis block</b><span>A Pearl Gold 3×3 block, built from plates, at the foot of the chain in the mempool.</span></div></li>
+          <li><i class="sw" style="background:#F2F3F2"></i><div><b>The ₿ panel</b><span id="panelTxt"></span></div></li>
+          <li><i class="sw" style="background:#F08F1C"></i><div><b>The chain</b><span id="chainTxt">Trans-Orange blocks, each two bricks tall and stepped one stud to the right, so the tower leans with the ₿.</span></div></li>
+          <li><i class="sw" style="background:#A0A5A9"></i><div><b>Hash links</b><span>A Light Bluish Gray 2×3 brick between each pair of blocks. It is the only thing holding each block to its parent, just like the hash.</span></div></li>
+          <li><i class="sw" style="background:#DDEEF4"></i><div><b>Next block</b><span>A Trans-Clear cube at the top, not yet confirmed. It pulses in the viewer.</span></div></li>
+          <li><i class="sw" style="background:linear-gradient(90deg,#AEEFEC 0 33%,#84B68D 0 66%,#F08F1C 0)"></i><div><b>The mempool</b><span>Transparent round plates scattered around the base of the tower: pending transactions.</span></div></li>
+          <li><i class="sw" style="background:#AA7F2E;border-radius:50%"></i><div><b>Back slot and halvings</b><span>A slot on the back follows the tower's lean, framed by columns of Pearl Gold round bricks. Four identical Pearl Gold marks across the top of the rim count the halvings so far (2012, 2016, 2020, 2024).</span></div></li>
+          <li><i class="sw" style="background:#12171B"></i><div><b>Nameplate</b><span>Block 0, 3 Jan 2009, with the headline Satoshi embedded in the genesis block: “Chancellor on brink of second bailout for banks”.</span></div></li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h2>Structural check</h2>
+        <ul class="check">
+          <li><b id="cFloat">0</b><span>pieces not stud-connected to the stand. Every brick, plate and block has a load path down to the base.</span></li>
+          <li><b id="cJoint">0%</b><span>of joints sit directly on a joint in the layer below, counting joints between any two pieces whatever their colour. Walls, ribs and the ₿ are laid in running bond; the rim scores worst because its bricks run front to back, so Studio's stability check should focus there.</span></li>
+          <li><b id="cRibs">2 ribs</b><span>Hidden inside, one either side of the ₿. Their bricks run front to back and take over the wall cells every other course, so the face and back are locked together into a closed box instead of two thin walls that can flex.</span></li>
+          <li><b>5 cm</b><span>The cradle grips the bottom of the coin with black lips front and back, so the coin sits in a slot. A knock is taken by the stand, not by the studs along the bottom of the rim.</span></li>
+          <li><b>Bonded</b><span>The stand is built like brickwork. Each wall is laid along its own length, corners and junctions swap direction every layer so they weave together, and the two top plate layers and the cradle are laid crosswise, like plywood.</span></li>
+<li><b id="cHang">0</b><span>pieces with nothing under them. Every piece sits on studs of the row below, so the model builds bottom-up and nothing has to be pushed on from underneath. Where a row reaches out past the one below (the lower curve of the rim, the edges of the openings), plates are used so they can reach back onto a stud.</span></li>
+<li><b id="cPanel">✓</b><span id="cPanelTxt"></span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="ptools">
+        <h2>Parts list</h2>
+        <select id="bag" aria-label="Show parts for"></select>
+      </div>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>Part</th><th>Colour</th><th class="n">BL part</th><th class="n">BL col</th><th class="n">Qty</th><th class="n">Est. €</th></tr></thead>
+          <tbody id="parts"></tbody>
+        </table>
+      </div>
+      <p class="ptotal" id="ptotal"></p>
+      <div class="xml"><button type="button" class="btn" id="copyXml">Copy BrickLink wanted list</button><span id="xmlMsg" class="mono" role="status"></span></div>
+      <textarea id="xmlBox" class="xmlbox" readonly hidden aria-label="BrickLink wanted list XML"></textarea>
+      <p class="note">Every part and colour has been checked against the parts LEGO has actually released in sets: there are no Orange 1×8 bricks, no Dark Orange 2×3 or 2×4 bricks or 1×8 plates, and no Trans-Orange 1×2 bricks, so the design avoids them. The gold is 1×1 round bricks, 1×1 and 2×2 plates and 1×2 tiles. Every piece rests on studs below it, so the model builds bottom-up with nothing pushed on from underneath. Prices are typical BrickLink prices for new parts, not live quotes. Shipping from several stores adds roughly €60–100. To get real quotes, copy the wanted list and paste it into BrickLink's Wanted List › Upload page, then use Easy Buy. Parts are split into numbered bags by course, like a boxed set. The nameplate is six 2×4 tiles on a row of plates, tilted 22.5° on four pairs of click hinges (44301b + 44302), with a custom sticker.</p>
+    </div>
+  </div>
+</div>
+
+<p style="max-width:1180px;margin:24px auto 0;font-size:13px;color:var(--muted)">© 2026 Alistair (Bitcoin Brix) · <a href="https://bitcoinbrix.com" style="color:inherit">bitcoinbrix.com</a> · Licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" style="color:inherit">CC BY-NC-SA 4.0</a>: free to build, share and adapt, not to sell. LEGO® is a trademark of the LEGO Group, which does not sponsor, authorise or endorse this project.</p>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const PANEL={"alpha_deg":-14.250032697803594,"pivotsPanel":[[-7.0,-9.0],[7.0,9.0]],"pivotsWorld":[[-9.0,20.6],[9.0,34.6]],"lenErr":0.0,"mounts":[{"i":16,"r":49,"x":-9.0,"H":20.6},{"i":34,"r":84,"x":9.0,"H":34.6}],"faceHoles":[[26,49],[27,49],[28,49],[29,49],[24,50],[25,50],[26,50],[27,50],[28,50],[29,50],[23,51],[24,51],[25,51],[26,51],[27,51],[28,51],[29,51],[30,51],[22,52],[23,52],[24,52],[25,52],[26,52],[27,52],[28,52],[29,52],[30,52],[22,53],[23,53],[24,53],[25,53],[26,53],[27,53],[28,53],[29,53],[30,53],[22,54],[23,54],[24,54],[25,54],[26,54],[27,54],[28,54],[29,54],[30,54],[31,54],[22,55],[23,55],[24,55],[25,55],[26,55],[27,55],[28,55],[29,55],[30,55],[31,55],[22,56],[23,56],[24,56],[25,56],[26,56],[27,56],[28,56],[29,56],[30,56],[31,56],[22,57],[23,57],[24,57],[25,57],[26,57],[27,57],[28,57],[29,57],[30,57],[31,57],[22,58],[23,58],[24,58],[25,58],[26,58],[27,58],[28,58],[29,58],[30,58],[31,58],[22,59],[23,59],[24,59],[25,59],[26,59],[27,59],[28,59],[29,59],[30,59],[31,59],[22,60],[23,60],[24,60],[25,60],[26,60],[27,60],[28,60],[29,60],[30,60],[31,60],[22,61],[23,61],[24,61],[25,61],[26,61],[27,61],[28,61],[29,61],[30,61],[22,62],[23,62],[24,62],[25,62],[26,62],[27,62],[28,62],[29,62],[30,62],[23,63],[24,63],[25,63],[26,63],[27,63],[28,63],[29,63],[30,63],[23,64],[24,64],[25,64],[26,64],[27,64],[28,64],[29,64],[23,65],[24,65],[25,65],[26,65],[27,65],[28,65],[29,65],[23,66],[24,66],[25,66],[26,66],[27,66],[23,67],[24,67],[25,67],[26,67],[23,68],[24,68],[28,71],[29,71],[30,71],[26,72],[27,72],[28,72],[29,72],[30,72],[25,73],[26,73],[27,73],[28,73],[29,73],[30,73],[31,73],[24,74],[25,74],[26,74],[27,74],[28,74],[29,74],[30,74],[31,74],[24,75],[25,75],[26,75],[27,75],[28,75],[29,75],[30,75],[31,75],[32,75],[24,76],[25,76],[26,76],[27,76],[28,76],[29,76],[30,76],[31,76],[32,76],[24,77],[25,77],[26,77],[27,77],[28,77],[29,77],[30,77],[31,77],[32,77],[24,78],[25,78],[26,78],[27,78],[28,78],[29,78],[30,78],[31,78],[32,78],[24,79],[25,79],[26,79],[27,79],[28,79],[29,79],[30,79],[31,79],[32,79],[24,80],[25,80],[26,80],[27,80],[28,80],[29,80],[30,80],[31,80],[32,80],[24,81],[25,81],[26,81],[27,81],[28,81],[29,81],[30,81],[31,81],[32,81],[24,82],[25,82],[26,82],[27,82],[28,82],[29,82],[30,82],[31,82],[32,82],[25,83],[26,83],[27,83],[28,83],[29,83],[30,83],[31,83],[32,83],[25,84],[26,84],[27,84],[28,84],[29,84],[30,84],[31,84],[25,85],[26,85],[27,85],[28,85],[29,85],[30,85],[31,85],[25,86],[26,86],[27,86],[28,86],[29,86],[30,86],[31,86],[25,87],[26,87],[27,87],[28,87],[29,87],[30,87],[25,88],[26,88],[27,88],[28,88],[29,88],[25,89],[26,89],[27,89],[28,89],[25,90],[26,90]],"targets":[[2.407,4.547],[0.671,-4.297]],"minH":11.353846153846156,"rmax":17.72004514666935,"pieces":[{"layer":1,"pid":"3623","kind":"plate","poly":[[-8.78,13.32],[-5.88,12.58],[-5.63,13.55],[-8.54,14.29],[-8.78,13.32]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-144.154,-268.769,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3623","kind":"plate","poly":[[-3.94,12.09],[-1.03,11.35],[-0.78,12.32],[-3.69,13.06],[-3.94,12.09]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-47.231,-244.154,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3021","kind":"plate","poly":[[-8.54,14.29],[-5.63,13.55],[-5.14,15.49],[-8.05,16.23],[-8.54,14.29]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-136.769,-297.846,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3021","kind":"plate","poly":[[-3.69,13.06],[-0.78,12.32],[-0.29,14.26],[-3.2,15.0],[-3.69,13.06]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-39.846,-273.231,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3021","kind":"plate","poly":[[-8.05,16.23],[-5.14,15.49],[-4.65,17.43],[-7.55,18.17],[-8.05,16.23]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-126.923,-336.615,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3021","kind":"plate","poly":[[-3.2,15.0],[-0.29,14.26],[0.2,16.2],[-2.71,16.94],[-3.2,15.0]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-30.0,-312.0,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3021","kind":"plate","poly":[[-13.37,19.65],[-10.46,18.91],[-9.97,20.85],[-12.88,21.58],[-13.37,19.65]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-233.385,-404.923,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3034","kind":"plate","poly":[[-10.46,18.91],[-2.71,16.94],[-2.22,18.88],[-9.97,20.85],[-10.46,18.91]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-126.769,-377.846,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3034","kind":"plate","poly":[[-2.71,16.94],[5.05,14.97],[5.54,16.91],[-2.22,18.88],[-2.71,16.94]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[28.308,-338.462,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3023","kind":"plate","poly":[[5.29,15.94],[7.23,15.45],[7.48,16.42],[5.54,16.91],[5.29,15.94]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[127.692,-323.538,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3795","kind":"plate","poly":[[-12.88,21.58],[-7.06,20.11],[-6.57,22.05],[-12.38,23.52],[-12.88,21.58]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-194.462,-436.308,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3034","kind":"plate","poly":[[-7.06,20.11],[0.69,18.14],[1.18,20.08],[-6.57,22.05],[-7.06,20.11]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-58.769,-401.846,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3034","kind":"plate","poly":[[0.69,18.14],[8.45,16.17],[8.94,18.11],[1.18,20.08],[0.69,18.14]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[96.308,-362.462,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3795","kind":"plate","poly":[[-8.51,22.54],[-6.57,22.05],[-5.09,27.86],[-7.03,28.35],[-8.51,22.54]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[-136.0,-504.0,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3021","kind":"plate","poly":[[-6.57,22.05],[-3.66,21.31],[-3.17,23.25],[-6.08,23.98],[-6.57,22.05]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-97.385,-452.923,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3032","kind":"plate","poly":[[4.09,19.34],[9.91,17.86],[10.89,21.74],[5.08,23.22],[4.09,19.34]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[149.846,-410.769,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3021","kind":"plate","poly":[[-6.08,23.98],[-3.17,23.25],[-2.68,25.18],[-5.58,25.92],[-6.08,23.98]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-87.538,-491.692,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3021","kind":"plate","poly":[[-5.58,25.92],[-2.68,25.18],[-2.18,27.12],[-5.09,27.86],[-5.58,25.92]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-77.692,-530.462,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3022","kind":"plate","poly":[[5.08,23.22],[7.02,22.72],[7.51,24.66],[5.57,25.15],[5.08,23.22]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[125.846,-478.769,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3021","kind":"plate","poly":[[7.02,22.72],[9.92,21.98],[10.42,23.92],[7.51,24.66],[7.02,22.72]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[174.308,-466.462,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3024","kind":"plate","poly":[[9.92,21.98],[10.89,21.74],[11.14,22.71],[10.17,22.95],[9.92,21.98]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[210.615,-446.923,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3021","kind":"plate","poly":[[-7.03,28.35],[-4.12,27.62],[-3.63,29.55],[-6.54,30.29],[-7.03,28.35]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-106.615,-579.077,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3795","kind":"plate","poly":[[-4.12,27.62],[1.69,26.14],[2.18,28.08],[-3.63,29.55],[-4.12,27.62]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-19.385,-556.923,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3034","kind":"plate","poly":[[1.69,26.14],[9.45,24.17],[9.94,26.11],[2.18,28.08],[1.69,26.14]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[116.308,-522.462,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3024","kind":"plate","poly":[[9.45,24.17],[10.42,23.92],[10.66,24.89],[9.69,25.14],[9.45,24.17]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[201.077,-490.615,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3034","kind":"plate","poly":[[-6.54,30.29],[-4.6,29.8],[-2.63,37.55],[-4.57,38.05],[-6.54,30.29]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[-91.692,-678.462,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3021","kind":"plate","poly":[[-4.6,29.8],[-1.69,29.06],[-1.2,31.0],[-4.11,31.74],[-4.6,29.8]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-58.0,-608.0,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3023","kind":"plate","poly":[[-1.69,29.06],[0.25,28.57],[0.49,29.54],[-1.45,30.03],[-1.69,29.06]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-12.0,-586.0,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3460","kind":"plate","poly":[[0.25,28.57],[8.0,26.6],[8.25,27.57],[0.49,29.54],[0.25,28.57]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[84.923,-561.385,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3024","kind":"plate","poly":[[5.34,28.31],[6.31,28.06],[6.55,29.03],[5.58,29.28],[5.34,28.31]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[118.923,-573.385,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3021","kind":"plate","poly":[[-4.11,31.74],[-1.2,31.0],[-0.71,32.94],[-3.62,33.68],[-4.11,31.74]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-48.154,-646.769,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3021","kind":"plate","poly":[[5.58,29.28],[8.49,28.54],[8.98,30.48],[6.08,31.22],[5.58,29.28]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[145.692,-597.538,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3024","kind":"plate","poly":[[8.74,29.51],[9.71,29.26],[9.95,30.23],[8.98,30.48],[8.74,29.51]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[186.923,-597.385,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3021","kind":"plate","poly":[[-3.62,33.68],[-0.71,32.94],[-0.22,34.88],[-3.12,35.62],[-3.62,33.68]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-38.308,-685.538,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3031","kind":"plate","poly":[[6.08,31.22],[9.95,30.23],[10.94,34.11],[7.06,35.09],[6.08,31.22]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[170.154,-653.231,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3023","kind":"plate","poly":[[10.2,31.2],[11.17,30.95],[11.66,32.89],[10.69,33.14],[10.2,31.2]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[218.615,-640.923,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3021","kind":"plate","poly":[[-3.12,35.62],[-0.22,34.88],[0.28,36.82],[-2.63,37.55],[-3.12,35.62]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-28.462,-724.308,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3710","kind":"plate","poly":[[-8.69,38.06],[-4.82,37.08],[-4.57,38.05],[-8.45,39.03],[-8.69,38.06]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-132.615,-761.077,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3024","kind":"plate","poly":[[0.03,35.85],[1.0,35.6],[1.25,36.57],[0.28,36.82],[0.03,35.85]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[12.769,-724.154,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3666","kind":"plate","poly":[[1.0,35.6],[6.82,34.12],[7.06,35.09],[1.25,36.57],[1.0,35.6]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[80.615,-706.923,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3021","kind":"plate","poly":[[-8.45,39.03],[-5.54,38.29],[-5.05,40.23],[-7.95,40.97],[-8.45,39.03]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-134.923,-792.615,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3034","kind":"plate","poly":[[-5.54,38.29],[2.22,36.32],[2.71,38.26],[-5.05,40.23],[-5.54,38.29]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-28.308,-765.538,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3034","kind":"plate","poly":[[2.22,36.32],[9.97,34.35],[10.46,36.29],[2.71,38.26],[2.22,36.32]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[126.769,-726.154,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3024","kind":"plate","poly":[[9.97,34.35],[10.94,34.11],[11.18,35.08],[10.22,35.32],[9.97,34.35]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[211.538,-694.308,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3021","kind":"plate","poly":[[-2.14,39.49],[0.77,38.75],[1.26,40.69],[-1.65,41.43],[-2.14,39.49]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-8.769,-801.846,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3021","kind":"plate","poly":[[2.71,38.26],[5.62,37.52],[6.11,39.46],[3.2,40.2],[2.71,38.26]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[88.154,-777.231,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3666","kind":"plate","poly":[[-7.95,40.97],[-2.14,39.49],[-1.89,40.46],[-7.71,41.94],[-7.95,40.97]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-98.462,-814.308,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3023","kind":"plate","poly":[[0.77,38.75],[2.71,38.26],[2.95,39.23],[1.02,39.72],[0.77,38.75]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[37.231,-779.846,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3623","kind":"plate","poly":[[5.62,37.52],[8.52,36.78],[8.77,37.75],[5.86,38.49],[5.62,37.52]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[143.846,-752.769,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3021","kind":"plate","poly":[[-1.65,41.43],[1.26,40.69],[1.75,42.63],[-1.15,43.37],[-1.65,41.43]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[1.077,-840.615,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3021","kind":"plate","poly":[[3.2,40.2],[6.11,39.46],[6.6,41.4],[3.69,42.14],[3.2,40.2]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[98.0,-816.0,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3021","kind":"plate","poly":[[-1.15,43.37],[1.75,42.63],[2.25,44.57],[-0.66,45.31],[-1.15,43.37]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[10.923,-879.385,-76],"zfront":7.800000000000001},{"layer":1,"pid":"3021","kind":"plate","poly":[[3.69,42.14],[6.6,41.4],[7.09,43.34],[4.18,44.08],[3.69,42.14]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[107.846,-854.769,-76],"zfront":7.800000000000001},{"layer":2,"pid":"30565","kind":"shape","poly":[[11.66,32.89],[11.66,32.89],[7.79,33.88],[7.79,33.88],[7.79,33.88],[8.77,37.75],[8.77,37.75],[8.77,37.75],[9.51,37.49],[9.51,37.49],[9.51,37.49],[10.18,37.08],[10.18,37.08],[10.18,37.08],[10.44,36.84],[10.76,36.55],[10.76,36.55],[10.76,36.55],[11.22,35.92],[11.22,35.92],[11.22,35.92],[11.55,35.21],[11.55,35.21],[11.55,35.21],[11.66,34.8],[11.74,34.45],[11.74,34.45],[11.74,34.45],[11.78,33.67],[11.78,33.67],[11.78,33.67],[11.66,32.89],[11.66,32.89]],"R":[0.246154,0,-0.969231,-0.969231,0,-0.246154,0,1,0],"T":[204.308,-706.462,-84],"zfront":8.200000000000001},{"layer":2,"pid":"30565","kind":"shape","poly":[[6.31,28.06],[6.31,28.06],[7.29,31.94],[7.29,31.94],[7.29,31.94],[11.17,30.95],[11.17,30.95],[11.17,30.95],[10.9,30.22],[10.9,30.22],[10.9,30.22],[10.5,29.55],[10.5,29.55],[10.5,29.55],[10.26,29.28],[9.97,28.97],[9.97,28.97],[9.97,28.97],[9.34,28.5],[9.34,28.5],[9.34,28.5],[8.63,28.17],[8.63,28.17],[8.63,28.17],[8.21,28.07],[7.87,27.98],[7.87,27.98],[7.87,27.98],[7.08,27.94],[7.08,27.94],[7.08,27.94],[6.31,28.06],[6.31,28.06]],"R":[0.969231,0,0.246154,0.246154,0,-0.969231,0,1,0],"T":[174.769,-590.154,-84],"zfront":8.200000000000001},{"layer":2,"pid":"30565","kind":"shape","poly":[[11.14,22.71],[11.14,22.71],[7.26,23.69],[7.26,23.69],[7.26,23.69],[8.25,27.57],[8.25,27.57],[8.25,27.57],[8.98,27.3],[8.98,27.3],[8.98,27.3],[9.65,26.9],[9.65,26.9],[9.65,26.9],[9.92,26.66],[10.23,26.37],[10.23,26.37],[10.23,26.37],[10.7,25.74],[10.7,25.74],[10.7,25.74],[11.03,25.03],[11.03,25.03],[11.03,25.03],[11.13,24.61],[11.22,24.27],[11.22,24.27],[11.22,24.27],[11.26,23.48],[11.26,23.48],[11.26,23.48],[11.14,22.71],[11.14,22.71]],"R":[0.246154,0,-0.969231,-0.969231,0,-0.246154,0,1,0],"T":[193.846,-502.769,-84],"zfront":8.200000000000001},{"layer":2,"pid":"30565","kind":"shape","poly":[[5.05,14.97],[5.05,14.97],[6.03,18.85],[6.03,18.85],[6.03,18.85],[9.91,17.86],[9.91,17.86],[9.91,17.86],[9.64,17.12],[9.64,17.12],[9.64,17.12],[9.24,16.45],[9.24,16.45],[9.24,16.45],[8.99,16.19],[8.71,15.87],[8.71,15.87],[8.71,15.87],[8.08,15.41],[8.08,15.41],[8.08,15.41],[7.37,15.07],[7.37,15.07],[7.37,15.07],[6.95,14.97],[6.61,14.89],[6.61,14.89],[6.61,14.89],[5.82,14.85],[5.82,14.85],[5.82,14.85],[5.05,14.97],[5.05,14.97]],"R":[0.969231,0,0.246154,0.246154,0,-0.969231,0,1,0],"T":[149.538,-328.308,-84],"zfront":8.200000000000001},{"layer":2,"pid":"35044","kind":"shape","poly":[[4.15,35.83],[4.15,35.83],[8.03,34.85],[8.03,34.85],[8.03,34.85],[7.05,30.97],[7.05,30.97],[7.05,30.97],[6.08,31.21],[6.08,31.21],[6.08,31.21],[6.15,31.6],[6.15,31.6],[6.17,31.99],[6.17,31.99],[6.14,32.38],[6.14,32.38],[6.06,32.77],[6.06,32.77],[5.93,33.14],[5.93,33.14],[5.75,33.49],[5.75,33.49],[5.53,33.81],[5.53,33.81],[5.26,34.1],[5.26,34.1],[4.96,34.36],[4.96,34.36],[4.63,34.57],[4.63,34.57],[4.28,34.74],[4.28,34.74],[3.91,34.86],[3.91,34.86],[3.91,34.86],[4.15,35.83],[4.15,35.83]],"R":[-0.246154,0,0.969231,0.969231,0,0.246154,0,1,0],"T":[112,-668,-84],"zfront":8.200000000000001},{"layer":2,"pid":"35044","kind":"shape","poly":[[7.05,30.97],[7.05,30.97],[6.06,27.09],[6.06,27.09],[6.06,27.09],[2.19,28.08],[2.19,28.08],[2.19,28.08],[2.43,29.05],[2.43,29.05],[2.43,29.05],[2.82,28.98],[2.82,28.98],[3.21,28.95],[3.21,28.95],[3.6,28.98],[3.6,28.98],[3.98,29.07],[3.98,29.07],[4.35,29.2],[4.35,29.2],[4.7,29.38],[4.7,29.38],[5.03,29.6],[5.03,29.6],[5.32,29.86],[5.32,29.86],[5.57,30.16],[5.57,30.16],[5.79,30.49],[5.79,30.49],[5.96,30.84],[5.96,30.84],[6.08,31.21],[6.08,31.21],[6.08,31.21],[7.05,30.97],[7.05,30.97]],"R":[-0.969231,0,-0.246154,-0.246154,0,0.969231,0,1,0],"T":[92.308,-590.462,-84],"zfront":8.200000000000001},{"layer":2,"pid":"35044","kind":"shape","poly":[[2.91,26.86],[2.91,26.86],[6.79,25.88],[6.79,25.88],[6.79,25.88],[5.8,22],[5.8,22],[5.8,22],[4.83,22.25],[4.83,22.25],[4.83,22.25],[4.9,22.63],[4.9,22.63],[4.92,23.02],[4.92,23.02],[4.89,23.41],[4.89,23.41],[4.81,23.8],[4.81,23.8],[4.68,24.17],[4.68,24.17],[4.5,24.52],[4.5,24.52],[4.28,24.84],[4.28,24.84],[4.02,25.13],[4.02,25.13],[3.72,25.39],[3.72,25.39],[3.39,25.6],[3.39,25.6],[3.04,25.77],[3.04,25.77],[2.66,25.89],[2.66,25.89],[2.66,25.89],[2.91,26.86],[2.91,26.86]],"R":[-0.246154,0,0.969231,0.969231,0,0.246154,0,1,0],"T":[87.077,-488.615,-84],"zfront":8.200000000000001},{"layer":2,"pid":"35044","kind":"shape","poly":[[5.8,22],[5.8,22],[4.82,18.12],[4.82,18.12],[4.82,18.12],[0.94,19.11],[0.94,19.11],[0.94,19.11],[1.19,20.08],[1.19,20.08],[1.19,20.08],[1.57,20.01],[1.57,20.01],[1.96,19.98],[1.96,19.98],[2.35,20.02],[2.35,20.02],[2.74,20.1],[2.74,20.1],[3.11,20.23],[3.11,20.23],[3.46,20.41],[3.46,20.41],[3.78,20.63],[3.78,20.63],[4.07,20.89],[4.07,20.89],[4.33,21.19],[4.33,21.19],[4.54,21.52],[4.54,21.52],[4.71,21.87],[4.71,21.87],[4.83,22.25],[4.83,22.25],[4.83,22.25],[5.8,22],[5.8,22]],"R":[-0.969231,0,-0.246154,-0.246154,0,0.969231,0,1,0],"T":[67.385,-411.077,-84],"zfront":8.200000000000001},{"layer":2,"pid":"3031","kind":"plate","poly":[[-13.37,19.65],[-9.49,18.66],[-8.51,22.54],[-12.38,23.52],[-13.37,19.65]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-218.769,-421.846,-84],"zfront":8.200000000000001},{"layer":2,"pid":"3031","kind":"plate","poly":[[-8.69,38.06],[-4.82,37.08],[-3.83,40.95],[-7.71,41.94],[-8.69,38.06]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-125.231,-790.154,-84],"zfront":8.200000000000001},{"layer":2,"pid":"3021","kind":"plate","poly":[[-9.49,18.66],[-7.55,18.17],[-6.82,21.08],[-8.75,21.57],[-9.49,18.66]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[-163.077,-397.385,-84],"zfront":8.200000000000001},{"layer":2,"pid":"3020","kind":"plate","poly":[[-8.75,21.57],[-6.82,21.08],[-5.83,24.95],[-7.77,25.45],[-8.75,21.57]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[-145.846,-465.231,-84],"zfront":8.200000000000001},{"layer":2,"pid":"3034","kind":"plate","poly":[[-7.77,25.45],[-5.83,24.95],[-3.86,32.71],[-5.8,33.2],[-7.77,25.45]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[-116.308,-581.538,-84],"zfront":8.200000000000001},{"layer":2,"pid":"3034","kind":"plate","poly":[[-5.8,33.2],[-3.86,32.71],[-1.89,40.46],[-3.83,40.95],[-5.8,33.2]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[-76.923,-736.615,-84],"zfront":8.200000000000001},{"layer":2,"pid":"3021","kind":"plate","poly":[[-8.78,13.32],[-6.85,12.83],[-6.11,15.74],[-8.05,16.23],[-8.78,13.32]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[-148.923,-290.615,-84],"zfront":8.200000000000001},{"layer":2,"pid":"3034","kind":"plate","poly":[[-8.05,16.23],[-6.11,15.74],[-4.14,23.49],[-6.08,23.98],[-8.05,16.23]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[-121.846,-397.231,-84],"zfront":8.200000000000001},{"layer":2,"pid":"3795","kind":"plate","poly":[[-6.08,23.98],[-4.14,23.49],[-2.66,29.31],[-4.6,29.8],[-6.08,23.98]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[-87.385,-532.923,-84],"zfront":8.200000000000001},{"layer":2,"pid":"3034","kind":"plate","poly":[[-4.6,29.8],[-2.66,29.31],[-0.69,37.06],[-2.63,37.55],[-4.6,29.8]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[-52.923,-668.615,-84],"zfront":8.200000000000001},{"layer":2,"pid":"3034","kind":"plate","poly":[[-2.63,37.55],[-0.69,37.06],[1.28,44.82],[-0.66,45.31],[-2.63,37.55]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[-13.538,-823.692,-84],"zfront":8.200000000000001},{"layer":2,"pid":"3031","kind":"plate","poly":[[-5.62,17.68],[-1.74,16.69],[-0.75,20.57],[-4.63,21.55],[-5.62,17.68]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-63.692,-382.462,-84],"zfront":8.200000000000001},{"layer":2,"pid":"3021","kind":"plate","poly":[[-3.15,27.37],[-1.22,26.88],[-0.48,29.78],[-2.42,30.28],[-3.15,27.37]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[-36.308,-571.538,-84],"zfront":8.200000000000001},{"layer":2,"pid":"3031","kind":"plate","poly":[[-0.94,36.09],[2.94,35.11],[3.92,38.98],[0.05,39.97],[-0.94,36.09]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[29.846,-750.769,-84],"zfront":8.200000000000001},{"layer":2,"pid":"3024","kind":"plate","poly":[[-6.85,12.83],[-5.88,12.58],[-5.63,13.55],[-6.6,13.8],[-6.85,12.83]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-124.769,-263.846,-84],"zfront":8.200000000000001},{"layer":2,"pid":"3710","kind":"plate","poly":[[-6.6,13.8],[-5.63,13.55],[-4.65,17.43],[-5.62,17.68],[-6.6,13.8]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[-112.462,-312.308,-84],"zfront":8.200000000000001},{"layer":2,"pid":"3666","kind":"plate","poly":[[-4.63,21.55],[-3.66,21.31],[-2.18,27.12],[-3.15,27.37],[-4.63,21.55]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[-68.154,-486.769,-84],"zfront":8.200000000000001},{"layer":2,"pid":"3666","kind":"plate","poly":[[-2.42,30.28],[-1.45,30.03],[0.03,35.85],[-0.94,36.09],[-2.42,30.28]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[-23.846,-661.231,-84],"zfront":8.200000000000001},{"layer":2,"pid":"3024","kind":"plate","poly":[[0.05,39.97],[1.02,39.72],[1.26,40.69],[0.29,40.94],[0.05,39.97]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[13.077,-806.615,-84],"zfront":8.200000000000001},{"layer":2,"pid":"3710","kind":"plate","poly":[[0.29,40.94],[1.26,40.69],[2.25,44.57],[1.28,44.82],[0.29,40.94]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[25.385,-855.077,-84],"zfront":8.200000000000001},{"layer":2,"pid":"3021","kind":"plate","poly":[[-1.22,26.88],[0.72,26.38],[1.46,29.29],[-0.48,29.78],[-1.22,26.88]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[2.462,-561.692,-84],"zfront":8.200000000000001},{"layer":2,"pid":"3024","kind":"plate","poly":[[-3.94,12.09],[-2.97,11.85],[-2.72,12.82],[-3.69,13.06],[-3.94,12.09]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-66.615,-249.077,-84],"zfront":8.200000000000001},{"layer":2,"pid":"3710","kind":"plate","poly":[[-3.69,13.06],[-2.72,12.82],[-1.74,16.69],[-2.71,16.94],[-3.69,13.06]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[-54.308,-297.538,-84],"zfront":8.200000000000001},{"layer":2,"pid":"3024","kind":"plate","poly":[[2.95,39.23],[3.92,38.98],[4.17,39.95],[3.2,40.2],[2.95,39.23]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[71.231,-791.846,-84],"zfront":8.200000000000001},{"layer":2,"pid":"3710","kind":"plate","poly":[[3.2,40.2],[4.17,39.95],[5.15,43.83],[4.18,44.08],[3.2,40.2]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[83.538,-840.308,-84],"zfront":8.200000000000001},{"layer":2,"pid":"3021","kind":"plate","poly":[[-2.97,11.85],[-1.03,11.35],[-0.29,14.26],[-2.23,14.75],[-2.97,11.85]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[-32.615,-261.077,-84],"zfront":8.200000000000001},{"layer":2,"pid":"3795","kind":"plate","poly":[[-2.23,14.75],[-0.29,14.26],[1.18,20.08],[-0.75,20.57],[-2.23,14.75]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[-10.462,-348.308,-84],"zfront":8.200000000000001},{"layer":2,"pid":"3022","kind":"plate","poly":[[0.72,26.38],[2.66,25.89],[3.15,27.83],[1.22,28.32],[0.72,26.38]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[38.769,-542.154,-84],"zfront":8.200000000000001},{"layer":2,"pid":"3034","kind":"plate","poly":[[3.18,36.08],[5.12,35.58],[7.09,43.34],[5.15,43.83],[3.18,36.08]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[102.769,-794.154,-84],"zfront":8.200000000000001},{"layer":2,"pid":"3024","kind":"plate","poly":[[1.22,28.32],[2.18,28.08],[2.43,29.05],[1.46,29.29],[1.22,28.32]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[36.462,-573.692,-84],"zfront":8.200000000000001},{"layer":2,"pid":"3024","kind":"plate","poly":[[2.94,35.11],[3.91,34.86],[4.15,35.83],[3.18,36.08],[2.94,35.11]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[70.923,-709.385,-84],"zfront":8.200000000000001},{"layer":2,"pid":"3021","kind":"plate","poly":[[0.2,16.2],[2.14,15.71],[2.88,18.62],[0.94,19.11],[0.2,16.2]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[30.769,-348.154,-84],"zfront":8.200000000000001},{"layer":2,"pid":"3021","kind":"plate","poly":[[5.12,35.58],[7.06,35.09],[7.8,38.0],[5.86,38.49],[5.12,35.58]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[129.231,-735.846,-84],"zfront":8.200000000000001},{"layer":2,"pid":"3623","kind":"plate","poly":[[2.91,26.86],[5.82,26.12],[6.06,27.09],[3.15,27.83],[2.91,26.86]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[89.692,-539.538,-84],"zfront":8.200000000000001},{"layer":2,"pid":"3021","kind":"plate","poly":[[2.14,15.71],[4.08,15.22],[4.82,18.12],[2.88,18.62],[2.14,15.71]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[69.538,-338.308,-84],"zfront":8.200000000000001},{"layer":2,"pid":"3623","kind":"plate","poly":[[7.06,35.09],[8.03,34.85],[8.77,37.75],[7.8,38.0],[7.06,35.09]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[158.308,-728.462,-84],"zfront":8.200000000000001},{"layer":2,"pid":"3023","kind":"plate","poly":[[5.82,26.12],[6.78,25.88],[7.28,27.82],[6.31,28.06],[5.82,26.12]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[130.923,-539.385,-84],"zfront":8.200000000000001},{"layer":2,"pid":"3020","kind":"plate","poly":[[7.29,31.94],[11.17,30.95],[11.66,32.89],[7.78,33.88],[7.29,31.94]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[189.538,-648.308,-84],"zfront":8.200000000000001},{"layer":2,"pid":"3020","kind":"plate","poly":[[5.06,19.09],[8.94,18.11],[9.43,20.05],[5.55,21.03],[5.06,19.09]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[144.923,-391.385,-84],"zfront":8.200000000000001},{"layer":2,"pid":"3021","kind":"plate","poly":[[5.55,21.03],[7.49,20.54],[8.23,23.45],[6.29,23.94],[5.55,21.03]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[137.846,-444.769,-84],"zfront":8.200000000000001},{"layer":2,"pid":"3710","kind":"plate","poly":[[4.08,15.22],[5.05,14.97],[6.03,18.85],[5.06,19.09],[4.08,15.22]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[101.077,-340.615,-84],"zfront":8.200000000000001},{"layer":2,"pid":"3710","kind":"plate","poly":[[6.29,23.94],[7.26,23.69],[8.25,27.57],[7.28,27.82],[6.29,23.94]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[145.385,-515.077,-84],"zfront":8.200000000000001},{"layer":2,"pid":"3021","kind":"plate","poly":[[7.49,20.54],[9.43,20.05],[10.17,22.95],[8.23,23.45],[7.49,20.54]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[176.615,-434.923,-84],"zfront":8.200000000000001},{"layer":2,"pid":"3024","kind":"plate","poly":[[8.94,18.11],[9.91,17.86],[10.15,18.83],[9.18,19.08],[8.94,18.11]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[190.923,-369.385,-84],"zfront":8.200000000000001},{"layer":2,"pid":"3710","kind":"plate","poly":[[9.18,19.08],[10.15,18.83],[11.14,22.71],[10.17,22.95],[9.18,19.08]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[203.231,-417.846,-84],"zfront":8.200000000000001},{"layer":3,"pid":"30565","kind":"shape","poly":[[11.66,32.89],[11.66,32.89],[7.79,33.88],[7.79,33.88],[7.79,33.88],[8.77,37.75],[8.77,37.75],[8.77,37.75],[9.51,37.49],[9.51,37.49],[9.51,37.49],[10.18,37.08],[10.18,37.08],[10.18,37.08],[10.44,36.84],[10.76,36.55],[10.76,36.55],[10.76,36.55],[11.22,35.92],[11.22,35.92],[11.22,35.92],[11.55,35.21],[11.55,35.21],[11.55,35.21],[11.66,34.8],[11.74,34.45],[11.74,34.45],[11.74,34.45],[11.78,33.67],[11.78,33.67],[11.78,33.67],[11.66,32.89],[11.66,32.89]],"R":[0.246154,0,-0.969231,-0.969231,0,-0.246154,0,1,0],"T":[204.308,-706.462,-92],"zfront":8.600000000000001},{"layer":3,"pid":"30565","kind":"shape","poly":[[6.31,28.06],[6.31,28.06],[7.29,31.94],[7.29,31.94],[7.29,31.94],[11.17,30.95],[11.17,30.95],[11.17,30.95],[10.9,30.22],[10.9,30.22],[10.9,30.22],[10.5,29.55],[10.5,29.55],[10.5,29.55],[10.26,29.28],[9.97,28.97],[9.97,28.97],[9.97,28.97],[9.34,28.5],[9.34,28.5],[9.34,28.5],[8.63,28.17],[8.63,28.17],[8.63,28.17],[8.21,28.07],[7.87,27.98],[7.87,27.98],[7.87,27.98],[7.08,27.94],[7.08,27.94],[7.08,27.94],[6.31,28.06],[6.31,28.06]],"R":[0.969231,0,0.246154,0.246154,0,-0.969231,0,1,0],"T":[174.769,-590.154,-92],"zfront":8.600000000000001},{"layer":3,"pid":"30565","kind":"shape","poly":[[11.14,22.71],[11.14,22.71],[7.26,23.69],[7.26,23.69],[7.26,23.69],[8.25,27.57],[8.25,27.57],[8.25,27.57],[8.98,27.3],[8.98,27.3],[8.98,27.3],[9.65,26.9],[9.65,26.9],[9.65,26.9],[9.92,26.66],[10.23,26.37],[10.23,26.37],[10.23,26.37],[10.7,25.74],[10.7,25.74],[10.7,25.74],[11.03,25.03],[11.03,25.03],[11.03,25.03],[11.13,24.61],[11.22,24.27],[11.22,24.27],[11.22,24.27],[11.26,23.48],[11.26,23.48],[11.26,23.48],[11.14,22.71],[11.14,22.71]],"R":[0.246154,0,-0.969231,-0.969231,0,-0.246154,0,1,0],"T":[193.846,-502.769,-92],"zfront":8.600000000000001},{"layer":3,"pid":"30565","kind":"shape","poly":[[5.05,14.97],[5.05,14.97],[6.03,18.85],[6.03,18.85],[6.03,18.85],[9.91,17.86],[9.91,17.86],[9.91,17.86],[9.64,17.12],[9.64,17.12],[9.64,17.12],[9.24,16.45],[9.24,16.45],[9.24,16.45],[8.99,16.19],[8.71,15.87],[8.71,15.87],[8.71,15.87],[8.08,15.41],[8.08,15.41],[8.08,15.41],[7.37,15.07],[7.37,15.07],[7.37,15.07],[6.95,14.97],[6.61,14.89],[6.61,14.89],[6.61,14.89],[5.82,14.85],[5.82,14.85],[5.82,14.85],[5.05,14.97],[5.05,14.97]],"R":[0.969231,0,0.246154,0.246154,0,-0.969231,0,1,0],"T":[149.538,-328.308,-92],"zfront":8.600000000000001},{"layer":3,"pid":"35044","kind":"shape","poly":[[4.15,35.83],[4.15,35.83],[8.03,34.85],[8.03,34.85],[8.03,34.85],[7.05,30.97],[7.05,30.97],[7.05,30.97],[6.08,31.21],[6.08,31.21],[6.08,31.21],[6.15,31.6],[6.15,31.6],[6.17,31.99],[6.17,31.99],[6.14,32.38],[6.14,32.38],[6.06,32.77],[6.06,32.77],[5.93,33.14],[5.93,33.14],[5.75,33.49],[5.75,33.49],[5.53,33.81],[5.53,33.81],[5.26,34.1],[5.26,34.1],[4.96,34.36],[4.96,34.36],[4.63,34.57],[4.63,34.57],[4.28,34.74],[4.28,34.74],[3.91,34.86],[3.91,34.86],[3.91,34.86],[4.15,35.83],[4.15,35.83]],"R":[-0.246154,0,0.969231,0.969231,0,0.246154,0,1,0],"T":[112,-668,-92],"zfront":8.600000000000001},{"layer":3,"pid":"35044","kind":"shape","poly":[[7.05,30.97],[7.05,30.97],[6.06,27.09],[6.06,27.09],[6.06,27.09],[2.19,28.08],[2.19,28.08],[2.19,28.08],[2.43,29.05],[2.43,29.05],[2.43,29.05],[2.82,28.98],[2.82,28.98],[3.21,28.95],[3.21,28.95],[3.6,28.98],[3.6,28.98],[3.98,29.07],[3.98,29.07],[4.35,29.2],[4.35,29.2],[4.7,29.38],[4.7,29.38],[5.03,29.6],[5.03,29.6],[5.32,29.86],[5.32,29.86],[5.57,30.16],[5.57,30.16],[5.79,30.49],[5.79,30.49],[5.96,30.84],[5.96,30.84],[6.08,31.21],[6.08,31.21],[6.08,31.21],[7.05,30.97],[7.05,30.97]],"R":[-0.969231,0,-0.246154,-0.246154,0,0.969231,0,1,0],"T":[92.308,-590.462,-92],"zfront":8.600000000000001},{"layer":3,"pid":"35044","kind":"shape","poly":[[2.91,26.86],[2.91,26.86],[6.79,25.88],[6.79,25.88],[6.79,25.88],[5.8,22],[5.8,22],[5.8,22],[4.83,22.25],[4.83,22.25],[4.83,22.25],[4.9,22.63],[4.9,22.63],[4.92,23.02],[4.92,23.02],[4.89,23.41],[4.89,23.41],[4.81,23.8],[4.81,23.8],[4.68,24.17],[4.68,24.17],[4.5,24.52],[4.5,24.52],[4.28,24.84],[4.28,24.84],[4.02,25.13],[4.02,25.13],[3.72,25.39],[3.72,25.39],[3.39,25.6],[3.39,25.6],[3.04,25.77],[3.04,25.77],[2.66,25.89],[2.66,25.89],[2.66,25.89],[2.91,26.86],[2.91,26.86]],"R":[-0.246154,0,0.969231,0.969231,0,0.246154,0,1,0],"T":[87.077,-488.615,-92],"zfront":8.600000000000001},{"layer":3,"pid":"35044","kind":"shape","poly":[[5.8,22],[5.8,22],[4.82,18.12],[4.82,18.12],[4.82,18.12],[0.94,19.11],[0.94,19.11],[0.94,19.11],[1.19,20.08],[1.19,20.08],[1.19,20.08],[1.57,20.01],[1.57,20.01],[1.96,19.98],[1.96,19.98],[2.35,20.02],[2.35,20.02],[2.74,20.1],[2.74,20.1],[3.11,20.23],[3.11,20.23],[3.46,20.41],[3.46,20.41],[3.78,20.63],[3.78,20.63],[4.07,20.89],[4.07,20.89],[4.33,21.19],[4.33,21.19],[4.54,21.52],[4.54,21.52],[4.71,21.87],[4.71,21.87],[4.83,22.25],[4.83,22.25],[4.83,22.25],[5.8,22],[5.8,22]],"R":[-0.969231,0,-0.246154,-0.246154,0,0.969231,0,1,0],"T":[67.385,-411.077,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3623","kind":"plate","poly":[[-8.78,13.32],[-5.88,12.58],[-5.63,13.55],[-8.54,14.29],[-8.78,13.32]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-144.154,-268.769,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3623","kind":"plate","poly":[[-3.94,12.09],[-1.03,11.35],[-0.78,12.32],[-3.69,13.06],[-3.94,12.09]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-47.231,-244.154,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3021","kind":"plate","poly":[[-8.54,14.29],[-5.63,13.55],[-5.14,15.49],[-8.05,16.23],[-8.54,14.29]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-136.769,-297.846,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3021","kind":"plate","poly":[[-3.69,13.06],[-0.78,12.32],[-0.29,14.26],[-3.2,15.0],[-3.69,13.06]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-39.846,-273.231,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3021","kind":"plate","poly":[[-8.05,16.23],[-5.14,15.49],[-4.65,17.43],[-7.55,18.17],[-8.05,16.23]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-126.923,-336.615,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3021","kind":"plate","poly":[[-3.2,15.0],[-0.29,14.26],[0.2,16.2],[-2.71,16.94],[-3.2,15.0]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-30.0,-312.0,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3021","kind":"plate","poly":[[-13.37,19.65],[-10.46,18.91],[-9.97,20.85],[-12.88,21.58],[-13.37,19.65]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-233.385,-404.923,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3034","kind":"plate","poly":[[-10.46,18.91],[-2.71,16.94],[-2.22,18.88],[-9.97,20.85],[-10.46,18.91]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-126.769,-377.846,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3034","kind":"plate","poly":[[-2.71,16.94],[5.05,14.97],[5.54,16.91],[-2.22,18.88],[-2.71,16.94]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[28.308,-338.462,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3795","kind":"plate","poly":[[-12.88,21.58],[-7.06,20.11],[-6.57,22.05],[-12.38,23.52],[-12.88,21.58]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-194.462,-436.308,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3034","kind":"plate","poly":[[-7.06,20.11],[0.69,18.14],[1.18,20.08],[-6.57,22.05],[-7.06,20.11]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-58.769,-401.846,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3024","kind":"plate","poly":[[0.69,18.14],[1.66,17.89],[1.91,18.86],[0.94,19.11],[0.69,18.14]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[26.0,-370.0,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3710","kind":"plate","poly":[[1.66,17.89],[5.54,16.91],[5.78,17.88],[1.91,18.86],[1.66,17.89]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[74.462,-357.692,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3024","kind":"plate","poly":[[4.82,18.12],[5.78,17.88],[6.03,18.85],[5.06,19.09],[4.82,18.12]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[108.462,-369.692,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3034","kind":"plate","poly":[[-8.51,22.54],[-6.57,22.05],[-4.6,29.8],[-6.54,30.29],[-8.51,22.54]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[-131.077,-523.385,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3021","kind":"plate","poly":[[-6.57,22.05],[-3.66,21.31],[-3.17,23.25],[-6.08,23.98],[-6.57,22.05]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-97.385,-452.923,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3020","kind":"plate","poly":[[5.06,19.09],[7.0,18.6],[7.98,22.48],[6.05,22.97],[5.06,19.09]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[130.462,-415.692,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3021","kind":"plate","poly":[[7.0,18.6],[9.91,17.86],[10.4,19.8],[7.49,20.54],[7.0,18.6]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[174.0,-384.0,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3021","kind":"plate","poly":[[-6.08,23.98],[-3.17,23.25],[-2.68,25.18],[-5.58,25.92],[-6.08,23.98]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-87.538,-491.692,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3021","kind":"plate","poly":[[7.49,20.54],[10.4,19.8],[10.89,21.74],[7.98,22.48],[7.49,20.54]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[183.846,-422.769,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3021","kind":"plate","poly":[[-5.58,25.92],[-2.68,25.18],[-2.18,27.12],[-5.09,27.86],[-5.58,25.92]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-77.692,-530.462,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3623","kind":"plate","poly":[[6.05,22.97],[7.02,22.72],[7.75,25.63],[6.78,25.88],[6.05,22.97]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[138.0,-486.0,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3710","kind":"plate","poly":[[7.02,22.72],[10.89,21.74],[11.14,22.71],[7.26,23.69],[7.02,22.72]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[181.538,-454.308,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3034","kind":"plate","poly":[[-5.09,27.86],[2.66,25.89],[3.15,27.83],[-4.6,29.8],[-5.09,27.86]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-19.385,-556.923,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3024","kind":"plate","poly":[[2.91,26.86],[3.88,26.62],[4.12,27.58],[3.15,27.83],[2.91,26.86]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[70.308,-544.462,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3710","kind":"plate","poly":[[3.88,26.62],[7.75,25.63],[8.0,26.6],[4.12,27.58],[3.88,26.62]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[118.769,-532.154,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3034","kind":"plate","poly":[[-6.54,30.29],[-4.6,29.8],[-2.63,37.55],[-4.57,38.05],[-6.54,30.29]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[-91.692,-678.462,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3021","kind":"plate","poly":[[-4.6,29.8],[-1.69,29.06],[-1.2,31.0],[-4.11,31.74],[-4.6,29.8]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-58.0,-608.0,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3710","kind":"plate","poly":[[-1.69,29.06],[2.18,28.08],[2.43,29.05],[-1.45,30.03],[-1.69,29.06]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[7.385,-581.077,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3023","kind":"plate","poly":[[6.06,27.09],[8.0,26.6],[8.25,27.57],[6.31,28.06],[6.06,27.09]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[143.077,-546.615,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3021","kind":"plate","poly":[[-4.11,31.74],[-1.2,31.0],[-0.71,32.94],[-3.62,33.68],[-4.11,31.74]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-48.154,-646.769,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3021","kind":"plate","poly":[[-3.62,33.68],[-0.71,32.94],[-0.22,34.88],[-3.12,35.62],[-3.62,33.68]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-38.308,-685.538,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3020","kind":"plate","poly":[[7.29,31.94],[11.17,30.95],[11.66,32.89],[7.78,33.88],[7.29,31.94]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[189.538,-648.308,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3021","kind":"plate","poly":[[-3.12,35.62],[-0.22,34.88],[0.28,36.82],[-2.63,37.55],[-3.12,35.62]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-28.462,-724.308,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3710","kind":"plate","poly":[[-8.69,38.06],[-4.82,37.08],[-4.57,38.05],[-8.45,39.03],[-8.69,38.06]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-132.615,-761.077,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3710","kind":"plate","poly":[[0.03,35.85],[3.91,34.86],[4.15,35.83],[0.28,36.82],[0.03,35.85]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[41.846,-716.769,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3021","kind":"plate","poly":[[-8.45,39.03],[-5.54,38.29],[-5.05,40.23],[-7.95,40.97],[-8.45,39.03]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-134.923,-792.615,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3795","kind":"plate","poly":[[-5.54,38.29],[0.28,36.82],[0.77,38.75],[-5.05,40.23],[-5.54,38.29]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-47.692,-770.462,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3034","kind":"plate","poly":[[0.28,36.82],[8.03,34.85],[8.52,36.78],[0.77,38.75],[0.28,36.82]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[88.0,-736.0,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3021","kind":"plate","poly":[[-2.14,39.49],[0.77,38.75],[1.26,40.69],[-1.65,41.43],[-2.14,39.49]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-8.769,-801.846,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3021","kind":"plate","poly":[[2.71,38.26],[5.62,37.52],[6.11,39.46],[3.2,40.2],[2.71,38.26]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[88.154,-777.231,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3666","kind":"plate","poly":[[-7.95,40.97],[-2.14,39.49],[-1.89,40.46],[-7.71,41.94],[-7.95,40.97]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-98.462,-814.308,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3023","kind":"plate","poly":[[0.77,38.75],[2.71,38.26],[2.95,39.23],[1.02,39.72],[0.77,38.75]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[37.231,-779.846,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3623","kind":"plate","poly":[[5.62,37.52],[8.52,36.78],[8.77,37.75],[5.86,38.49],[5.62,37.52]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[143.846,-752.769,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3021","kind":"plate","poly":[[-1.65,41.43],[1.26,40.69],[1.75,42.63],[-1.15,43.37],[-1.65,41.43]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[1.077,-840.615,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3021","kind":"plate","poly":[[3.2,40.2],[6.11,39.46],[6.6,41.4],[3.69,42.14],[3.2,40.2]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[98.0,-816.0,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3021","kind":"plate","poly":[[-1.15,43.37],[1.75,42.63],[2.25,44.57],[-0.66,45.31],[-1.15,43.37]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[10.923,-879.385,-92],"zfront":8.600000000000001},{"layer":3,"pid":"3021","kind":"plate","poly":[[3.69,42.14],[6.6,41.4],[7.09,43.34],[4.18,44.08],[3.69,42.14]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[107.846,-854.769,-92],"zfront":8.600000000000001},{"layer":4,"pid":"25269","kind":"tile","poly":[[8.75,33.63],[8.75,33.63],[7.79,33.88],[7.79,33.88],[7.79,33.88],[8.03,34.85],[8.03,34.85],[8.03,34.85],[8.38,34.68],[8.38,34.68],[8.38,34.68],[8.47,34.58],[8.64,34.39],[8.64,34.39],[8.64,34.39],[8.73,34.14],[8.77,34.02],[8.77,34.02],[8.77,34.02],[8.75,33.63],[8.75,33.63]],"R":[0.246154,0,-0.969231,-0.969231,0,-0.246154,0,1,0],"T":[167.846,-684.769,-100],"zfront":9},{"layer":4,"pid":"27925","kind":"tile","poly":[[9.72,33.38],[9.72,33.38],[8.75,33.63],[8.75,33.63],[8.75,33.63],[8.77,34.02],[8.77,34.02],[8.77,34.02],[8.77,34.02],[8.77,34.02],[8.64,34.39],[8.64,34.39],[8.64,34.39],[8.64,34.39],[8.64,34.39],[8.38,34.68],[8.38,34.68],[8.38,34.68],[8.38,34.68],[8.38,34.68],[8.03,34.85],[8.03,34.85],[8.03,34.85],[8.28,35.81],[8.28,35.81],[8.28,35.81],[8.53,35.73],[8.53,35.73],[8.53,35.73],[8.76,35.62],[8.76,35.62],[8.98,35.48],[8.98,35.48],[9.18,35.31],[9.18,35.31],[9.36,35.12],[9.36,35.12],[9.5,34.9],[9.5,34.9],[9.62,34.67],[9.62,34.67],[9.71,34.42],[9.71,34.42],[9.76,34.16],[9.76,34.16],[9.78,33.9],[9.78,33.9],[9.77,33.65],[9.77,33.64],[9.77,33.64],[9.72,33.38],[9.72,33.38]],"R":[0.246154,0,-0.969231,-0.969231,0,-0.246154,0,1,0],"T":[167.846,-684.769,-100],"zfront":9},{"layer":4,"pid":"79393","kind":"tile","poly":[[10.69,33.14],[10.69,33.14],[9.72,33.38],[9.72,33.38],[9.72,33.38],[9.77,33.64],[9.77,33.64],[9.78,33.9],[9.78,33.9],[9.76,34.16],[9.76,34.16],[9.71,34.42],[9.71,34.42],[9.62,34.67],[9.62,34.67],[9.5,34.9],[9.5,34.9],[9.36,35.12],[9.36,35.12],[9.18,35.31],[9.18,35.31],[8.98,35.48],[8.98,35.48],[8.76,35.62],[8.76,35.62],[8.53,35.73],[8.53,35.73],[8.28,35.81],[8.28,35.81],[8.28,35.81],[8.52,36.78],[8.52,36.78],[8.52,36.78],[8.9,36.66],[8.9,36.66],[9.25,36.49],[9.25,36.49],[9.58,36.28],[9.58,36.28],[9.58,36.28],[9.58,36.28],[9.58,36.28],[9.88,36.03],[9.88,36.03],[10.14,35.73],[10.14,35.73],[10.36,35.41],[10.36,35.41],[10.54,35.06],[10.54,35.06],[10.67,34.69],[10.67,34.69],[10.75,34.31],[10.75,34.31],[10.75,34.31],[10.75,34.31],[10.75,34.31],[10.78,33.92],[10.78,33.92],[10.76,33.52],[10.76,33.52],[10.69,33.14],[10.69,33.14]],"R":[0.246154,0,-0.969231,-0.969231,0,-0.246154,0,1,0],"T":[155.692,-677.538,-100],"zfront":9},{"layer":4,"pid":"27507","kind":"tile","poly":[[10.69,33.14],[10.69,33.14],[10.69,33.14],[10.76,33.52],[10.76,33.52],[10.78,33.92],[10.78,33.92],[10.75,34.31],[10.75,34.31],[10.73,34.42],[10.67,34.69],[10.67,34.69],[10.55,35.03],[10.55,35.03],[10.55,35.03],[10.54,35.06],[10.54,35.06],[10.54,35.06],[10.54,35.06],[10.54,35.06],[10.36,35.41],[10.36,35.41],[10.14,35.73],[10.14,35.73],[10.14,35.73],[10.14,35.73],[10.12,35.76],[10.12,35.76],[10.12,35.76],[9.88,36.03],[9.88,36.03],[9.67,36.2],[9.58,36.28],[9.58,36.28],[9.25,36.49],[9.25,36.49],[8.9,36.66],[8.9,36.66],[8.52,36.78],[8.52,36.78],[8.52,36.78],[8.77,37.75],[8.77,37.75],[8.77,37.75],[9.27,37.59],[9.27,37.59],[9.74,37.37],[9.74,37.37],[10.18,37.08],[10.18,37.08],[10.46,36.84],[10.47,36.83],[10.58,36.74],[10.58,36.74],[10.93,36.35],[10.93,36.35],[11.2,35.96],[11.22,35.92],[11.22,35.92],[11.24,35.88],[11.46,35.46],[11.46,35.46],[11.63,34.96],[11.63,34.96],[11.66,34.83],[11.67,34.82],[11.74,34.45],[11.74,34.45],[11.78,33.93],[11.78,33.93],[11.76,33.41],[11.76,33.41],[11.66,32.89],[11.66,32.89],[11.66,32.89],[10.69,33.14]],"R":[0.246154,0,-0.969231,-0.969231,0,-0.246154,0,1,0],"T":[155.692,-677.538,-100],"zfront":9},{"layer":4,"pid":"25269","kind":"tile","poly":[[7.05,30.97],[7.05,30.97],[7.29,31.94],[7.29,31.94],[7.29,31.94],[8.26,31.69],[8.26,31.69],[8.26,31.69],[8.09,31.34],[8.09,31.34],[8.09,31.34],[8,31.25],[7.8,31.08],[7.8,31.08],[7.8,31.08],[7.56,30.99],[7.44,30.95],[7.44,30.95],[7.44,30.95],[7.05,30.97],[7.05,30.97]],"R":[0.969231,0,0.246154,0.246154,0,-0.969231,0,1,0],"T":[153.077,-626.615,-100],"zfront":9},{"layer":4,"pid":"27925","kind":"tile","poly":[[6.8,30],[6.8,30],[7.05,30.97],[7.05,30.97],[7.05,30.97],[7.44,30.95],[7.44,30.95],[7.44,30.95],[7.44,30.95],[7.44,30.95],[7.8,31.08],[7.8,31.08],[7.8,31.08],[7.8,31.08],[7.8,31.08],[8.09,31.34],[8.09,31.34],[8.09,31.34],[8.09,31.34],[8.09,31.34],[8.26,31.69],[8.26,31.69],[8.26,31.69],[9.23,31.45],[9.23,31.45],[9.23,31.45],[9.15,31.2],[9.15,31.2],[9.15,31.19],[9.04,30.96],[9.04,30.96],[8.89,30.74],[8.89,30.74],[8.72,30.54],[8.72,30.54],[8.53,30.37],[8.53,30.37],[8.31,30.22],[8.31,30.22],[8.08,30.1],[8.08,30.1],[7.83,30.01],[7.83,30.01],[7.58,29.96],[7.58,29.96],[7.32,29.94],[7.32,29.94],[7.06,29.95],[7.06,29.95],[7.06,29.95],[6.8,30],[6.8,30]],"R":[0.969231,0,0.246154,0.246154,0,-0.969231,0,1,0],"T":[153.077,-626.615,-100],"zfront":9},{"layer":4,"pid":"79393","kind":"tile","poly":[[6.55,29.03],[6.55,29.03],[6.8,30],[6.8,30],[6.8,30],[7.06,29.95],[7.06,29.95],[7.32,29.94],[7.32,29.94],[7.58,29.96],[7.58,29.96],[7.83,30.01],[7.83,30.01],[8.08,30.1],[8.08,30.1],[8.31,30.22],[8.31,30.22],[8.53,30.37],[8.53,30.37],[8.72,30.54],[8.72,30.54],[8.89,30.74],[8.89,30.74],[9.04,30.96],[9.04,30.96],[9.15,31.2],[9.15,31.2],[9.23,31.45],[9.23,31.45],[9.23,31.45],[10.2,31.2],[10.2,31.2],[10.2,31.2],[10.08,30.83],[10.08,30.83],[9.91,30.47],[9.91,30.47],[9.7,30.14],[9.7,30.14],[9.7,30.14],[9.7,30.14],[9.7,30.14],[9.44,29.84],[9.44,29.84],[9.15,29.58],[9.15,29.58],[8.83,29.36],[8.83,29.36],[8.48,29.18],[8.48,29.18],[8.11,29.05],[8.11,29.05],[7.72,28.97],[7.72,28.97],[7.72,28.97],[7.72,28.97],[7.72,28.97],[7.33,28.94],[7.33,28.94],[6.94,28.96],[6.94,28.96],[6.55,29.03],[6.55,29.03]],"R":[0.969231,0,0.246154,0.246154,0,-0.969231,0,1,0],"T":[145.846,-638.769,-100],"zfront":9},{"layer":4,"pid":"27507","kind":"tile","poly":[[6.55,29.03],[6.55,29.03],[6.55,29.03],[6.94,28.96],[6.94,28.96],[7.33,28.94],[7.33,28.94],[7.72,28.97],[7.72,28.97],[7.84,28.99],[8.11,29.05],[8.11,29.05],[8.45,29.17],[8.45,29.17],[8.45,29.17],[8.48,29.18],[8.48,29.18],[8.48,29.18],[8.48,29.18],[8.48,29.18],[8.83,29.36],[8.83,29.36],[9.15,29.58],[9.15,29.58],[9.15,29.58],[9.15,29.58],[9.17,29.6],[9.17,29.6],[9.17,29.6],[9.44,29.84],[9.44,29.84],[9.62,30.05],[9.7,30.14],[9.7,30.14],[9.91,30.47],[9.91,30.47],[10.08,30.83],[10.08,30.83],[10.2,31.2],[10.2,31.2],[10.2,31.2],[11.17,30.95],[11.17,30.95],[11.17,30.95],[11.01,30.46],[11.01,30.46],[10.78,29.98],[10.78,29.98],[10.5,29.55],[10.5,29.55],[10.26,29.26],[10.25,29.25],[10.16,29.15],[10.16,29.15],[9.77,28.8],[9.77,28.8],[9.37,28.52],[9.34,28.5],[9.34,28.5],[9.3,28.48],[8.87,28.26],[8.87,28.26],[8.38,28.09],[8.38,28.09],[8.24,28.06],[8.23,28.06],[7.87,27.98],[7.87,27.98],[7.34,27.94],[7.34,27.94],[6.82,27.97],[6.82,27.97],[6.31,28.06],[6.31,28.06],[6.31,28.06],[6.55,29.03]],"R":[0.969231,0,0.246154,0.246154,0,-0.969231,0,1,0],"T":[145.846,-638.769,-100],"zfront":9},{"layer":4,"pid":"25269","kind":"tile","poly":[[8.23,23.45],[8.23,23.45],[7.26,23.69],[7.26,23.69],[7.26,23.69],[7.51,24.66],[7.51,24.66],[7.51,24.66],[7.86,24.49],[7.86,24.49],[7.86,24.49],[7.95,24.4],[8.12,24.2],[8.12,24.2],[8.12,24.2],[8.21,23.96],[8.25,23.84],[8.25,23.84],[8.25,23.84],[8.23,23.45],[8.23,23.45]],"R":[0.246154,0,-0.969231,-0.969231,0,-0.246154,0,1,0],"T":[157.385,-481.077,-100],"zfront":9},{"layer":4,"pid":"27925","kind":"tile","poly":[[9.2,23.2],[9.2,23.2],[8.23,23.45],[8.23,23.45],[8.23,23.45],[8.25,23.84],[8.25,23.84],[8.25,23.84],[8.25,23.84],[8.25,23.84],[8.12,24.2],[8.12,24.2],[8.12,24.2],[8.12,24.2],[8.12,24.2],[7.86,24.49],[7.86,24.49],[7.86,24.49],[7.86,24.49],[7.86,24.49],[7.51,24.66],[7.51,24.66],[7.51,24.66],[7.75,25.63],[7.75,25.63],[7.75,25.63],[8,25.55],[8,25.55],[8.01,25.55],[8.24,25.44],[8.24,25.44],[8.46,25.3],[8.46,25.3],[8.66,25.12],[8.66,25.12],[8.83,24.93],[8.83,24.93],[8.98,24.71],[8.98,24.71],[9.1,24.48],[9.1,24.48],[9.19,24.23],[9.19,24.23],[9.24,23.98],[9.24,23.98],[9.26,23.72],[9.26,23.72],[9.25,23.46],[9.25,23.46],[9.25,23.46],[9.2,23.2],[9.2,23.2]],"R":[0.246154,0,-0.969231,-0.969231,0,-0.246154,0,1,0],"T":[157.385,-481.077,-100],"zfront":9},{"layer":4,"pid":"79393","kind":"tile","poly":[[10.17,22.95],[10.17,22.95],[9.2,23.2],[9.2,23.2],[9.2,23.2],[9.25,23.46],[9.25,23.46],[9.26,23.72],[9.26,23.72],[9.24,23.98],[9.24,23.98],[9.19,24.23],[9.19,24.23],[9.1,24.48],[9.1,24.48],[8.98,24.71],[8.98,24.71],[8.83,24.93],[8.83,24.93],[8.66,25.12],[8.66,25.12],[8.46,25.3],[8.46,25.3],[8.24,25.44],[8.24,25.44],[8,25.55],[8,25.55],[7.75,25.63],[7.75,25.63],[7.75,25.63],[8,26.6],[8,26.6],[8,26.6],[8.37,26.48],[8.37,26.48],[8.73,26.31],[8.73,26.31],[9.06,26.1],[9.06,26.1],[9.06,26.1],[9.06,26.1],[9.06,26.1],[9.36,25.84],[9.36,25.84],[9.62,25.55],[9.62,25.55],[9.84,25.23],[9.84,25.23],[10.02,24.88],[10.02,24.88],[10.15,24.51],[10.15,24.51],[10.23,24.12],[10.23,24.12],[10.23,24.12],[10.23,24.12],[10.23,24.12],[10.26,23.73],[10.26,23.73],[10.24,23.34],[10.24,23.34],[10.17,22.95],[10.17,22.95]],"R":[0.246154,0,-0.969231,-0.969231,0,-0.246154,0,1,0],"T":[145.231,-473.846,-100],"zfront":9},{"layer":4,"pid":"27507","kind":"tile","poly":[[10.17,22.95],[10.17,22.95],[10.17,22.95],[10.24,23.34],[10.24,23.34],[10.26,23.73],[10.26,23.73],[10.23,24.12],[10.23,24.12],[10.21,24.24],[10.15,24.51],[10.15,24.51],[10.03,24.85],[10.03,24.85],[10.03,24.85],[10.02,24.88],[10.02,24.88],[10.02,24.88],[10.02,24.88],[10.02,24.88],[9.84,25.23],[9.84,25.23],[9.62,25.55],[9.62,25.55],[9.62,25.55],[9.62,25.55],[9.6,25.57],[9.6,25.57],[9.6,25.57],[9.36,25.84],[9.36,25.84],[9.15,26.02],[9.06,26.1],[9.06,26.1],[8.73,26.31],[8.73,26.31],[8.37,26.48],[8.37,26.48],[8,26.6],[8,26.6],[8,26.6],[8.25,27.57],[8.25,27.57],[8.25,27.57],[8.74,27.41],[8.74,27.41],[9.22,27.18],[9.22,27.18],[9.65,26.9],[9.65,26.9],[9.94,26.66],[9.95,26.65],[10.05,26.56],[10.05,26.56],[10.4,26.17],[10.4,26.17],[10.68,25.77],[10.7,25.74],[10.7,25.74],[10.72,25.7],[10.94,25.27],[10.94,25.27],[11.11,24.78],[11.11,24.78],[11.14,24.64],[11.14,24.63],[11.22,24.27],[11.22,24.27],[11.26,23.75],[11.26,23.75],[11.23,23.22],[11.23,23.22],[11.14,22.71],[11.14,22.71],[11.14,22.71],[10.17,22.95]],"R":[0.246154,0,-0.969231,-0.969231,0,-0.246154,0,1,0],"T":[145.231,-473.846,-100],"zfront":9},{"layer":4,"pid":"25269","kind":"tile","poly":[[5.79,17.88],[5.79,17.88],[6.03,18.85],[6.03,18.85],[6.03,18.85],[7,18.6],[7,18.6],[7,18.6],[6.83,18.25],[6.83,18.25],[6.83,18.25],[6.74,18.16],[6.54,17.99],[6.54,17.99],[6.54,17.99],[6.3,17.9],[6.17,17.86],[6.17,17.86],[6.17,17.86],[5.79,17.88],[5.79,17.88]],"R":[0.969231,0,0.246154,0.246154,0,-0.969231,0,1,0],"T":[127.846,-364.769,-100],"zfront":9},{"layer":4,"pid":"27925","kind":"tile","poly":[[5.54,16.91],[5.54,16.91],[5.79,17.88],[5.79,17.88],[5.79,17.88],[6.17,17.86],[6.17,17.86],[6.17,17.86],[6.17,17.86],[6.17,17.86],[6.54,17.99],[6.54,17.99],[6.54,17.99],[6.54,17.99],[6.54,17.99],[6.83,18.25],[6.83,18.25],[6.83,18.25],[6.83,18.25],[6.83,18.25],[7,18.6],[7,18.6],[7,18.6],[7.97,18.35],[7.97,18.35],[7.97,18.35],[7.89,18.11],[7.89,18.11],[7.89,18.1],[7.78,17.87],[7.78,17.87],[7.63,17.65],[7.63,17.65],[7.46,17.45],[7.46,17.45],[7.27,17.27],[7.27,17.27],[7.05,17.13],[7.05,17.13],[6.82,17.01],[6.82,17.01],[6.57,16.92],[6.57,16.92],[6.32,16.87],[6.32,16.87],[6.06,16.85],[6.06,16.85],[5.8,16.86],[5.8,16.86],[5.8,16.86],[5.54,16.91],[5.54,16.91]],"R":[0.969231,0,0.246154,0.246154,0,-0.969231,0,1,0],"T":[127.846,-364.769,-100],"zfront":9},{"layer":4,"pid":"79393","kind":"tile","poly":[[5.29,15.94],[5.29,15.94],[5.54,16.91],[5.54,16.91],[5.54,16.91],[5.8,16.86],[5.8,16.86],[6.06,16.85],[6.06,16.85],[6.32,16.87],[6.32,16.87],[6.57,16.92],[6.57,16.92],[6.82,17.01],[6.82,17.01],[7.05,17.13],[7.05,17.13],[7.27,17.27],[7.27,17.27],[7.46,17.45],[7.46,17.45],[7.63,17.65],[7.63,17.65],[7.78,17.87],[7.78,17.87],[7.89,18.11],[7.89,18.11],[7.97,18.35],[7.97,18.35],[7.97,18.35],[8.94,18.11],[8.94,18.11],[8.94,18.11],[8.82,17.73],[8.82,17.73],[8.65,17.38],[8.65,17.38],[8.44,17.05],[8.44,17.05],[8.44,17.05],[8.44,17.05],[8.44,17.05],[8.18,16.75],[8.18,16.75],[7.89,16.49],[7.89,16.49],[7.57,16.27],[7.57,16.27],[7.21,16.09],[7.21,16.09],[6.84,15.96],[6.84,15.96],[6.46,15.88],[6.46,15.88],[6.46,15.88],[6.46,15.88],[6.46,15.88],[6.07,15.85],[6.07,15.85],[5.68,15.87],[5.68,15.87],[5.29,15.94],[5.29,15.94]],"R":[0.969231,0,0.246154,0.246154,0,-0.969231,0,1,0],"T":[120.615,-376.923,-100],"zfront":9},{"layer":4,"pid":"27507","kind":"tile","poly":[[5.29,15.94],[5.29,15.94],[5.29,15.94],[5.68,15.87],[5.68,15.87],[6.07,15.85],[6.07,15.85],[6.46,15.88],[6.46,15.88],[6.58,15.9],[6.84,15.96],[6.84,15.96],[7.19,16.08],[7.19,16.08],[7.19,16.08],[7.21,16.09],[7.21,16.09],[7.21,16.09],[7.21,16.09],[7.21,16.09],[7.57,16.27],[7.57,16.27],[7.89,16.49],[7.89,16.49],[7.89,16.49],[7.89,16.49],[7.91,16.51],[7.91,16.51],[7.91,16.51],[8.18,16.75],[8.18,16.75],[8.36,16.96],[8.44,17.05],[8.44,17.05],[8.65,17.38],[8.65,17.38],[8.82,17.73],[8.82,17.73],[8.94,18.11],[8.94,18.11],[8.94,18.11],[9.91,17.86],[9.91,17.86],[9.91,17.86],[9.75,17.36],[9.75,17.36],[9.52,16.89],[9.52,16.89],[9.24,16.45],[9.24,16.45],[8.99,16.17],[8.99,16.16],[8.9,16.05],[8.9,16.05],[8.51,15.71],[8.51,15.71],[8.11,15.43],[8.08,15.41],[8.08,15.41],[8.04,15.39],[7.61,15.17],[7.61,15.17],[7.12,15],[7.12,15],[6.98,14.97],[6.97,14.96],[6.61,14.89],[6.61,14.89],[6.08,14.85],[6.08,14.85],[5.56,14.87],[5.56,14.87],[5.05,14.97],[5.05,14.97],[5.05,14.97],[5.29,15.94]],"R":[0.969231,0,0.246154,0.246154,0,-0.969231,0,1,0],"T":[120.615,-376.923,-100],"zfront":9},{"layer":4,"pid":"27507","kind":"tile","poly":[[6.08,31.21],[6.08,31.21],[6.08,31.21],[6.15,31.6],[6.15,31.6],[6.17,31.99],[6.17,31.99],[6.14,32.38],[6.14,32.38],[6.11,32.5],[6.06,32.77],[6.06,32.77],[5.94,33.11],[5.94,33.11],[5.94,33.11],[5.93,33.14],[5.93,33.14],[5.93,33.14],[5.93,33.14],[5.92,33.14],[5.75,33.49],[5.75,33.49],[5.53,33.81],[5.53,33.81],[5.53,33.81],[5.53,33.81],[5.5,33.83],[5.5,33.83],[5.5,33.83],[5.26,34.1],[5.26,34.1],[5.05,34.28],[4.96,34.36],[4.96,34.36],[4.63,34.57],[4.63,34.57],[4.28,34.74],[4.28,34.74],[3.91,34.86],[3.91,34.86],[3.91,34.86],[4.15,35.83],[4.15,35.83],[4.15,35.83],[4.65,35.67],[4.65,35.67],[5.12,35.44],[5.12,35.44],[5.56,35.16],[5.56,35.16],[5.85,34.92],[5.85,34.91],[5.96,34.82],[5.96,34.82],[6.31,34.43],[6.31,34.43],[6.58,34.03],[6.61,34],[6.61,34],[6.63,33.96],[6.84,33.53],[6.84,33.53],[7.02,33.04],[7.02,33.04],[7.05,32.9],[7.05,32.89],[7.13,32.53],[7.13,32.53],[7.17,32.01],[7.17,32.01],[7.14,31.48],[7.14,31.48],[7.05,30.97],[7.05,30.97],[7.05,30.97],[6.08,31.21]],"R":[0.246154,0,-0.969231,-0.969231,0,-0.246154,0,1,0],"T":[63.385,-639.077,-100],"zfront":9},{"layer":4,"pid":"25269","kind":"tile","poly":[[6.82,34.12],[6.82,34.12],[7.79,33.88],[7.79,33.88],[7.79,33.88],[7.54,32.91],[7.54,32.91],[7.54,32.91],[7.19,33.08],[7.19,33.08],[7.19,33.08],[7.1,33.17],[6.92,33.37],[6.92,33.37],[6.92,33.37],[6.84,33.61],[6.79,33.73],[6.79,33.73],[6.79,33.73],[6.82,34.12],[6.82,34.12]],"R":[-0.246154,0,0.969231,0.969231,0,0.246154,0,1,0],"T":[143.538,-670.308,-100],"zfront":9},{"layer":4,"pid":"25269","kind":"tile","poly":[[6.09,35.34],[6.09,35.34],[7.06,35.09],[7.06,35.09],[7.06,35.09],[6.82,34.12],[6.82,34.12],[6.82,34.12],[6.46,34.29],[6.46,34.29],[6.46,34.29],[6.38,34.39],[6.2,34.58],[6.2,34.58],[6.2,34.58],[6.12,34.83],[6.07,34.95],[6.07,34.95],[6.07,34.95],[6.09,35.34],[6.09,35.34]],"R":[-0.246154,0,0.969231,0.969231,0,0.246154,0,1,0],"T":[129.077,-694.615,-100],"zfront":9},{"layer":4,"pid":"27507","kind":"tile","poly":[[2.43,29.05],[2.43,29.05],[2.43,29.05],[2.82,28.98],[2.82,28.98],[3.21,28.95],[3.21,28.95],[3.6,28.98],[3.6,28.98],[3.72,29.01],[3.98,29.07],[3.98,29.07],[4.33,29.19],[4.33,29.19],[4.33,29.19],[4.35,29.2],[4.35,29.2],[4.35,29.2],[4.35,29.2],[4.35,29.2],[4.7,29.38],[4.7,29.38],[5.03,29.6],[5.03,29.6],[5.03,29.6],[5.03,29.6],[5.05,29.62],[5.05,29.62],[5.05,29.62],[5.32,29.86],[5.32,29.86],[5.5,30.07],[5.57,30.16],[5.57,30.16],[5.79,30.49],[5.79,30.49],[5.96,30.84],[5.96,30.84],[6.08,31.21],[6.08,31.21],[6.08,31.21],[7.05,30.97],[7.05,30.97],[7.05,30.97],[6.88,30.47],[6.88,30.47],[6.66,30],[6.66,30],[6.37,29.56],[6.37,29.56],[6.13,29.28],[6.12,29.27],[6.03,29.16],[6.03,29.16],[5.65,28.81],[5.65,28.81],[5.25,28.54],[5.21,28.52],[5.21,28.52],[5.18,28.5],[4.75,28.28],[4.75,28.28],[4.25,28.1],[4.25,28.1],[4.12,28.07],[4.11,28.07],[3.74,28],[3.74,28],[3.22,27.95],[3.22,27.95],[2.7,27.98],[2.7,27.98],[2.19,28.08],[2.19,28.08],[2.19,28.08],[2.43,29.05]],"R":[0.969231,0,0.246154,0.246154,0,-0.969231,0,1,0],"T":[63.385,-639.077,-100],"zfront":9},{"layer":4,"pid":"25269","kind":"tile","poly":[[6.55,29.03],[6.55,29.03],[6.31,28.06],[6.31,28.06],[6.31,28.06],[5.34,28.31],[5.34,28.31],[5.34,28.31],[5.51,28.66],[5.51,28.66],[5.51,28.66],[5.6,28.75],[5.8,28.92],[5.8,28.92],[5.8,28.92],[6.04,29.01],[6.16,29.05],[6.16,29.05],[6.16,29.05],[6.55,29.03],[6.55,29.03]],"R":[-0.969231,0,-0.246154,-0.246154,0,0.969231,0,1,0],"T":[118.923,-573.385,-100],"zfront":9},{"layer":4,"pid":"25269","kind":"tile","poly":[[5.34,28.31],[5.34,28.31],[5.09,27.34],[5.09,27.34],[5.09,27.34],[4.12,27.59],[4.12,27.59],[4.12,27.59],[4.29,27.94],[4.29,27.94],[4.29,27.94],[4.39,28.02],[4.58,28.2],[4.58,28.2],[4.58,28.2],[4.83,28.28],[4.95,28.33],[4.95,28.33],[4.95,28.33],[5.34,28.31],[5.34,28.31]],"R":[-0.969231,0,-0.246154,-0.246154,0,0.969231,0,1,0],"T":[94.615,-558.923,-100],"zfront":9},{"layer":4,"pid":"27507","kind":"tile","poly":[[4.83,22.25],[4.83,22.25],[4.83,22.25],[4.9,22.63],[4.9,22.63],[4.92,23.02],[4.92,23.02],[4.89,23.41],[4.89,23.41],[4.87,23.53],[4.81,23.8],[4.81,23.8],[4.69,24.14],[4.69,24.14],[4.69,24.14],[4.68,24.17],[4.68,24.17],[4.68,24.17],[4.68,24.17],[4.68,24.17],[4.5,24.52],[4.5,24.52],[4.28,24.84],[4.28,24.84],[4.28,24.84],[4.28,24.84],[4.26,24.86],[4.26,24.86],[4.26,24.86],[4.02,25.13],[4.02,25.13],[3.81,25.31],[3.72,25.39],[3.72,25.39],[3.39,25.6],[3.39,25.6],[3.04,25.77],[3.04,25.77],[2.66,25.89],[2.66,25.89],[2.66,25.89],[2.91,26.86],[2.91,26.86],[2.91,26.86],[3.4,26.7],[3.4,26.7],[3.88,26.48],[3.88,26.48],[4.32,26.19],[4.32,26.19],[4.6,25.95],[4.61,25.94],[4.71,25.85],[4.71,25.85],[5.07,25.46],[5.07,25.46],[5.34,25.07],[5.36,25.03],[5.36,25.03],[5.38,24.99],[5.6,24.56],[5.6,24.56],[5.77,24.07],[5.77,24.07],[5.8,23.93],[5.8,23.92],[5.88,23.56],[5.88,23.56],[5.92,23.04],[5.92,23.04],[5.89,22.51],[5.89,22.51],[5.8,22],[5.8,22],[5.8,22],[4.83,22.25]],"R":[0.246154,0,-0.969231,-0.969231,0,-0.246154,0,1,0],"T":[38.462,-459.692,-100],"zfront":9},{"layer":4,"pid":"25269","kind":"tile","poly":[[5.57,25.15],[5.57,25.15],[6.54,24.91],[6.54,24.91],[6.54,24.91],[6.29,23.94],[6.29,23.94],[6.29,23.94],[5.94,24.11],[5.94,24.11],[5.94,24.11],[5.85,24.2],[5.68,24.4],[5.68,24.4],[5.68,24.4],[5.59,24.64],[5.55,24.76],[5.55,24.76],[5.55,24.76],[5.57,25.15],[5.57,25.15]],"R":[-0.246154,0,0.969231,0.969231,0,0.246154,0,1,0],"T":[118.615,-490.923,-100],"zfront":9},{"layer":4,"pid":"25269","kind":"tile","poly":[[4.85,26.37],[4.85,26.37],[5.82,26.12],[5.82,26.12],[5.82,26.12],[5.57,25.15],[5.57,25.15],[5.57,25.15],[5.22,25.32],[5.22,25.32],[5.22,25.32],[5.13,25.42],[4.96,25.61],[4.96,25.61],[4.96,25.61],[4.87,25.86],[4.83,25.98],[4.83,25.98],[4.83,25.98],[4.85,26.37],[4.85,26.37]],"R":[-0.246154,0,0.969231,0.969231,0,0.246154,0,1,0],"T":[104.154,-515.231,-100],"zfront":9},{"layer":4,"pid":"27507","kind":"tile","poly":[[1.19,20.08],[1.19,20.08],[1.19,20.08],[1.57,20.01],[1.57,20.01],[1.96,19.98],[1.96,19.98],[2.35,20.02],[2.35,20.02],[2.47,20.04],[2.74,20.1],[2.74,20.1],[3.08,20.22],[3.08,20.22],[3.08,20.22],[3.11,20.23],[3.11,20.23],[3.11,20.23],[3.11,20.23],[3.11,20.23],[3.46,20.41],[3.46,20.41],[3.78,20.63],[3.78,20.63],[3.78,20.63],[3.78,20.63],[3.8,20.65],[3.8,20.65],[3.8,20.65],[4.07,20.89],[4.07,20.89],[4.25,21.1],[4.33,21.19],[4.33,21.19],[4.54,21.52],[4.54,21.52],[4.71,21.87],[4.71,21.87],[4.83,22.25],[4.83,22.25],[4.83,22.25],[5.8,22],[5.8,22],[5.8,22],[5.64,21.5],[5.64,21.5],[5.41,21.03],[5.41,21.03],[5.13,20.59],[5.13,20.59],[4.89,20.31],[4.88,20.3],[4.79,20.19],[4.79,20.19],[4.4,19.84],[4.4,19.84],[4,19.57],[3.97,19.55],[3.97,19.55],[3.93,19.53],[3.5,19.31],[3.5,19.31],[3.01,19.14],[3.01,19.14],[2.87,19.11],[2.86,19.1],[2.5,19.03],[2.5,19.03],[1.98,18.98],[1.98,18.98],[1.45,19.01],[1.45,19.01],[0.94,19.11],[0.94,19.11],[0.94,19.11],[1.19,20.08]],"R":[0.969231,0,0.246154,0.246154,0,-0.969231,0,1,0],"T":[38.462,-459.692,-100],"zfront":9},{"layer":4,"pid":"25269","kind":"tile","poly":[[5.31,20.06],[5.31,20.06],[5.06,19.09],[5.06,19.09],[5.06,19.09],[4.09,19.34],[4.09,19.34],[4.09,19.34],[4.26,19.69],[4.26,19.69],[4.26,19.69],[4.36,19.78],[4.55,19.95],[4.55,19.95],[4.55,19.95],[4.79,20.04],[4.92,20.08],[4.92,20.08],[4.92,20.08],[5.31,20.06],[5.31,20.06]],"R":[-0.969231,0,-0.246154,-0.246154,0,0.969231,0,1,0],"T":[94,-394,-100],"zfront":9},{"layer":4,"pid":"25269","kind":"tile","poly":[[4.09,19.34],[4.09,19.34],[3.85,18.37],[3.85,18.37],[3.85,18.37],[2.88,18.61],[2.88,18.61],[2.88,18.61],[3.04,18.97],[3.04,18.97],[3.04,18.97],[3.14,19.05],[3.33,19.23],[3.33,19.23],[3.33,19.23],[3.58,19.32],[3.7,19.36],[3.7,19.36],[3.7,19.36],[4.09,19.34],[4.09,19.34]],"R":[-0.969231,0,-0.246154,-0.246154,0,0.969231,0,1,0],"T":[69.692,-379.538,-100],"zfront":9},{"layer":4,"pid":"3070","kind":"tile","poly":[[6.82,34.12],[7.78,33.88],[8.03,34.85],[7.06,35.09],[6.82,34.12]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[148.462,-689.692,-100],"zfront":9},{"layer":4,"pid":"3070","kind":"tile","poly":[[5.09,27.34],[6.06,27.09],[6.31,28.06],[5.34,28.31],[5.09,27.34]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[114.0,-554.0,-100],"zfront":9},{"layer":4,"pid":"26603","kind":"tile","poly":[[5.57,25.15],[7.51,24.66],[8.25,27.57],[6.31,28.06],[5.57,25.15]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[138.154,-527.231,-100],"zfront":9},{"layer":4,"pid":"3069","kind":"tile","poly":[[3.85,18.37],[5.78,17.88],[6.03,18.85],[4.09,19.34],[3.85,18.37]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[98.769,-372.154,-100],"zfront":9},{"layer":4,"pid":"69729","kind":"tile","poly":[[-8.78,13.32],[-6.85,12.83],[-5.37,18.65],[-7.31,19.14],[-8.78,13.32]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[-141.538,-319.692,-100],"zfront":9},{"layer":4,"pid":"69729","kind":"tile","poly":[[-3.94,12.09],[-2.0,11.6],[-0.52,17.42],[-2.46,17.91],[-3.94,12.09]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[-44.615,-295.077,-100],"zfront":9},{"layer":4,"pid":"2431","kind":"tile","poly":[[-6.85,12.83],[-5.88,12.58],[-4.89,16.46],[-5.86,16.71],[-6.85,12.83]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[-117.385,-292.923,-100],"zfront":9},{"layer":4,"pid":"2431","kind":"tile","poly":[[-2.0,11.6],[-1.03,11.35],[-0.05,15.23],[-1.02,15.48],[-2.0,11.6]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[-20.462,-268.308,-100],"zfront":9},{"layer":4,"pid":"3070","kind":"tile","poly":[[-5.86,16.71],[-4.89,16.46],[-4.65,17.43],[-5.62,17.68],[-5.86,16.71]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-105.077,-341.385,-100],"zfront":9},{"layer":4,"pid":"3070","kind":"tile","poly":[[-1.02,15.48],[-0.05,15.23],[0.2,16.2],[-0.77,16.45],[-1.02,15.48]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-8.154,-316.769,-100],"zfront":9},{"layer":4,"pid":"6636","kind":"tile","poly":[[-13.37,19.65],[-7.55,18.17],[-7.31,19.14],[-13.12,20.62],[-13.37,19.65]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-206.769,-387.846,-100],"zfront":9},{"layer":4,"pid":"63864","kind":"tile","poly":[[-5.62,17.68],[-2.71,16.94],[-2.46,17.91],[-5.37,18.65],[-5.62,17.68]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-80.769,-355.846,-100],"zfront":9},{"layer":4,"pid":"6636","kind":"tile","poly":[[-0.77,16.45],[5.05,14.97],[5.29,15.94],[-0.52,17.42],[-0.77,16.45]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[45.231,-323.846,-100],"zfront":9},{"layer":4,"pid":"69729","kind":"tile","poly":[[-13.12,20.62],[-7.31,19.14],[-6.82,21.08],[-12.63,22.55],[-13.12,20.62]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-199.385,-416.923,-100],"zfront":9},{"layer":4,"pid":"87079","kind":"tile","poly":[[-7.31,19.14],[-3.43,18.15],[-2.94,20.09],[-6.82,21.08],[-7.31,19.14]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-102.462,-392.308,-100],"zfront":9},{"layer":4,"pid":"87079","kind":"tile","poly":[[-3.43,18.15],[0.45,17.17],[0.94,19.11],[-2.94,20.09],[-3.43,18.15]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-24.923,-372.615,-100],"zfront":9},{"layer":4,"pid":"87079","kind":"tile","poly":[[0.45,17.17],[4.32,16.18],[4.82,18.12],[0.94,19.11],[0.45,17.17]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[52.615,-352.923,-100],"zfront":9},{"layer":4,"pid":"3069","kind":"tile","poly":[[4.32,16.18],[5.29,15.94],[5.78,17.88],[4.82,18.12],[4.32,16.18]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[101.077,-340.615,-100],"zfront":9},{"layer":4,"pid":"87079","kind":"tile","poly":[[-8.75,21.57],[-4.88,20.58],[-4.38,22.52],[-8.26,23.51],[-8.75,21.57]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-131.385,-440.923,-100],"zfront":9},{"layer":4,"pid":"2431","kind":"tile","poly":[[-12.63,22.55],[-8.75,21.57],[-8.51,22.54],[-12.38,23.52],[-12.63,22.55]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-211.385,-450.923,-100],"zfront":9},{"layer":4,"pid":"6636","kind":"tile","poly":[[-4.88,20.58],[0.94,19.11],[1.18,20.08],[-4.63,21.55],[-4.88,20.58]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-36.923,-406.615,-100],"zfront":9},{"layer":4,"pid":"6636","kind":"tile","poly":[[-4.63,21.55],[-3.66,21.31],[-2.18,27.12],[-3.15,27.37],[-4.63,21.55]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[-68.154,-486.769,-100],"zfront":9},{"layer":4,"pid":"3070","kind":"tile","poly":[[5.06,19.09],[6.03,18.85],[6.28,19.82],[5.31,20.06],[5.06,19.09]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[113.385,-389.077,-100],"zfront":9},{"layer":4,"pid":"2431","kind":"tile","poly":[[6.03,18.85],[9.91,17.86],[10.15,18.83],[6.28,19.82],[6.03,18.85]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[161.846,-376.769,-100],"zfront":9},{"layer":4,"pid":"87079","kind":"tile","poly":[[-8.26,23.51],[-4.38,22.52],[-3.89,24.46],[-7.77,25.45],[-8.26,23.51]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-121.538,-479.692,-100],"zfront":9},{"layer":4,"pid":"87079","kind":"tile","poly":[[5.31,20.06],[9.18,19.08],[9.68,21.02],[5.8,22.0],[5.31,20.06]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[149.846,-410.769,-100],"zfront":9},{"layer":4,"pid":"2431","kind":"tile","poly":[[9.18,19.08],[10.15,18.83],[11.14,22.71],[10.17,22.95],[9.18,19.08]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[203.231,-417.846,-100],"zfront":9},{"layer":4,"pid":"87079","kind":"tile","poly":[[-7.77,25.45],[-3.89,24.46],[-3.4,26.4],[-7.28,27.38],[-7.77,25.45]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-111.692,-518.462,-100],"zfront":9},{"layer":4,"pid":"87079","kind":"tile","poly":[[5.8,22.0],[9.68,21.02],[10.17,22.95],[6.29,23.94],[5.8,22.0]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[159.692,-449.538,-100],"zfront":9},{"layer":4,"pid":"87079","kind":"tile","poly":[[-7.28,27.38],[-3.4,26.4],[-2.91,28.34],[-6.78,29.32],[-7.28,27.38]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-101.846,-557.231,-100],"zfront":9},{"layer":4,"pid":"3070","kind":"tile","poly":[[6.29,23.94],[7.26,23.69],[7.51,24.66],[6.54,24.91],[6.29,23.94]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[138.0,-486.0,-100],"zfront":9},{"layer":4,"pid":"6636","kind":"tile","poly":[[-3.15,27.37],[2.66,25.89],[2.91,26.86],[-2.91,28.34],[-3.15,27.37]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-2.462,-542.308,-100],"zfront":9},{"layer":4,"pid":"87079","kind":"tile","poly":[[-6.78,29.32],[-2.91,28.34],[-2.42,30.28],[-6.29,31.26],[-6.78,29.32]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-92.0,-596.0,-100],"zfront":9},{"layer":4,"pid":"87079","kind":"tile","poly":[[-2.91,28.34],[0.97,27.35],[1.46,29.29],[-2.42,30.28],[-2.91,28.34]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-14.462,-576.308,-100],"zfront":9},{"layer":4,"pid":"3069","kind":"tile","poly":[[0.97,27.35],[1.94,27.11],[2.43,29.05],[1.46,29.29],[0.97,27.35]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[34.0,-564.0,-100],"zfront":9},{"layer":4,"pid":"2431","kind":"tile","poly":[[1.94,27.11],[5.82,26.12],[6.06,27.09],[2.18,28.08],[1.94,27.11]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[80.0,-542.0,-100],"zfront":9},{"layer":4,"pid":"87079","kind":"tile","poly":[[-6.29,31.26],[-2.42,30.28],[-1.92,32.22],[-5.8,33.2],[-6.29,31.26]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-82.154,-634.769,-100],"zfront":9},{"layer":4,"pid":"6636","kind":"tile","poly":[[-2.42,30.28],[-1.45,30.03],[0.03,35.85],[-0.94,36.09],[-2.42,30.28]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[-23.846,-661.231,-100],"zfront":9},{"layer":4,"pid":"87079","kind":"tile","poly":[[-5.8,33.2],[-1.92,32.22],[-1.43,34.15],[-5.31,35.14],[-5.8,33.2]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-72.308,-673.538,-100],"zfront":9},{"layer":4,"pid":"87079","kind":"tile","poly":[[-5.31,35.14],[-1.43,34.15],[-0.94,36.09],[-4.82,37.08],[-5.31,35.14]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-62.462,-712.308,-100],"zfront":9},{"layer":4,"pid":"87079","kind":"tile","poly":[[7.29,31.94],[11.17,30.95],[11.66,32.89],[7.78,33.88],[7.29,31.94]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[189.538,-648.308,-100],"zfront":9},{"layer":4,"pid":"87079","kind":"tile","poly":[[-8.69,38.06],[-4.82,37.08],[-4.32,39.02],[-8.2,40.0],[-8.69,38.06]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-130.154,-770.769,-100],"zfront":9},{"layer":4,"pid":"87079","kind":"tile","poly":[[-4.82,37.08],[-0.94,36.09],[-0.45,38.03],[-4.32,39.02],[-4.82,37.08]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-52.615,-751.077,-100],"zfront":9},{"layer":4,"pid":"87079","kind":"tile","poly":[[-0.94,36.09],[2.94,35.11],[3.43,37.05],[-0.45,38.03],[-0.94,36.09]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[24.923,-731.385,-100],"zfront":9},{"layer":4,"pid":"3069","kind":"tile","poly":[[2.94,35.11],[3.91,34.86],[4.4,36.8],[3.43,37.05],[2.94,35.11]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[73.385,-719.077,-100],"zfront":9},{"layer":4,"pid":"2431","kind":"tile","poly":[[4.15,35.83],[8.03,34.85],[8.28,35.82],[4.4,36.8],[4.15,35.83]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[124.308,-716.462,-100],"zfront":9},{"layer":4,"pid":"87079","kind":"tile","poly":[[-8.2,40.0],[-4.32,39.02],[-3.83,40.95],[-7.71,41.94],[-8.2,40.0]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-120.308,-809.538,-100],"zfront":9},{"layer":4,"pid":"87079","kind":"tile","poly":[[-4.32,39.02],[-0.45,38.03],[0.05,39.97],[-3.83,40.95],[-4.32,39.02]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[-42.769,-789.846,-100],"zfront":9},{"layer":4,"pid":"87079","kind":"tile","poly":[[-0.45,38.03],[3.43,37.05],[3.92,38.98],[0.05,39.97],[-0.45,38.03]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[34.769,-770.154,-100],"zfront":9},{"layer":4,"pid":"87079","kind":"tile","poly":[[3.43,37.05],[7.31,36.06],[7.8,38.0],[3.92,38.98],[3.43,37.05]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[112.308,-750.462,-100],"zfront":9},{"layer":4,"pid":"3069","kind":"tile","poly":[[7.31,36.06],[8.28,35.82],[8.77,37.75],[7.8,38.0],[7.31,36.06]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[160.769,-738.154,-100],"zfront":9},{"layer":4,"pid":"87079","kind":"tile","poly":[[-1.89,40.46],[0.05,39.97],[1.03,43.85],[-0.91,44.34],[-1.89,40.46]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[-8.615,-843.077,-100],"zfront":9},{"layer":4,"pid":"87079","kind":"tile","poly":[[2.95,39.23],[4.89,38.74],[5.88,42.62],[3.94,43.11],[2.95,39.23]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[88.308,-818.462,-100],"zfront":9},{"layer":4,"pid":"2431","kind":"tile","poly":[[0.05,39.97],[1.02,39.72],[2.0,43.6],[1.03,43.85],[0.05,39.97]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[20.462,-835.692,-100],"zfront":9},{"layer":4,"pid":"2431","kind":"tile","poly":[[4.89,38.74],[5.86,38.49],[6.85,42.37],[5.88,42.62],[4.89,38.74]],"R":[0.246154,0.0,-0.969231,-0.969231,0.0,-0.246154,0.0,1.0,0.0],"T":[117.385,-811.077,-100],"zfront":9},{"layer":4,"pid":"63864","kind":"tile","poly":[[-0.91,44.34],[2.0,43.6],[2.25,44.57],[-0.66,45.31],[-0.91,44.34]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[13.385,-889.077,-100],"zfront":9},{"layer":4,"pid":"63864","kind":"tile","poly":[[3.94,43.11],[6.85,42.37],[7.09,43.34],[4.18,44.08],[3.94,43.11]],"R":[0.969231,0.0,0.246154,0.246154,0.0,-0.969231,0.0,1.0,0.0],"T":[110.308,-864.462,-100],"zfront":9}],"shapes":{"30565":{"name":"Plate 4\u00d74 round corner","bl":"30565","price":0.25},"35044":{"name":"Plate 4\u00d74 with quarter-circle cut-out","bl":"35044","price":0.3},"25269":{"name":"Tile 1\u00d71 quarter circle","bl":"25269","price":0.05},"27925":{"name":"Tile 2\u00d72 quarter-circle ring","bl":"27925","price":0.08},"79393":{"name":"Tile 3\u00d73 quarter-circle ring","bl":"79393","price":0.15},"27507":{"name":"Tile 4\u00d74 quarter-circle ring","bl":"27507","price":0.25}},"turntable":{"base":"3680","top":"3679","z":7.0},"stats":{"pieces":247,"floating":0,"anchors":2,"shaped":16,"tt":0.4,"front":9.0}};
+function buildModel(){
+  // ---------- official Bitcoin logo glyph (public domain): 64×64 box, circle r=32 at (32,32) ----------
+  const D="m46.1 27.44c.64-4.28-2.62-6.58-7.08-8.12l1.45-5.8-3.53-.88-1.41 5.65c-.93-.23-1.88-.45-2.83-.67l1.42-5.69-3.53-.88-1.45 5.8c-.77-.18-1.52-.35-2.26-.53l0-.02-4.87-1.22-.94 3.77s2.62.6 2.57.64c1.43.36 1.69 1.3 1.64 2.05l-1.65 6.6c.1.02.23.06.37.12-.12-.03-.24-.06-.37-.09l-2.31 9.25c-.18.44-.62 1.09-1.62.85.04.05-2.57-.64-2.57-.64l-1.75 4.04 4.6 1.15c.86.22 1.7.44 2.52.65l-1.46 5.87 3.53.88 1.45-5.81c.96.26 1.9.5 2.81.73l-1.44 5.78 3.53.88 1.46-5.86c6.02 1.14 10.55.68 12.45-4.77 1.54-4.38-.08-6.91-3.24-8.56 2.3-.53 4.04-2.05 4.5-5.18zm-8.07 11.31c-1.09 4.38-8.48 2.01-10.88 1.42l1.94-7.77c2.4.6 10.09 1.79 8.94 6.35zm1.09-11.38c-1 3.99-7.14 1.96-9.14 1.46l1.76-7.05c2 .5 8.42 1.43 7.38 5.59z";
+  function parse(d){
+    const toks=d.match(/[a-zA-Z]|-?(?:\d*\.\d+|\d+\.?)(?:e-?\d+)?/g);
+    const polys=[]; let poly=null,x=0,y=0,sx=0,sy=0,cmd='',i=0,lc2=null;
+    const num=()=>parseFloat(toks[i++]);
+    const cubic=(x1,y1,x2,y2,x3,y3)=>{ for(let s=1;s<=16;s++){const t=s/16,u=1-t; poly.push([u*u*u*x+3*u*u*t*x1+3*u*t*t*x2+t*t*t*x3,u*u*u*y+3*u*u*t*y1+3*u*t*t*y2+t*t*t*y3]);} lc2=[x2,y2]; x=x3;y=y3; };
+    while(i<toks.length){
+      if(/[a-zA-Z]/.test(toks[i])) cmd=toks[i++];
+      const rel=cmd===cmd.toLowerCase(), C=cmd.toUpperCase();
+      if(C==='Z'){x=sx;y=sy;lc2=null;continue;}
+      if(C==='M'){let nx=num(),ny=num(); if(rel){nx+=x;ny+=y;} x=sx=nx;y=sy=ny; poly=[[x,y]]; polys.push(poly); cmd=rel?'l':'L'; lc2=null; continue;}
+      if(C==='L'){let nx=num(),ny=num(); if(rel){nx+=x;ny+=y;} x=nx;y=ny; poly.push([x,y]); lc2=null; continue;}
+      if(C==='H'){let nx=num(); if(rel)nx+=x; x=nx; poly.push([x,y]); continue;}
+      if(C==='V'){let ny=num(); if(rel)ny+=y; y=ny; poly.push([x,y]); continue;}
+      if(C==='C'){let a=[num(),num(),num(),num(),num(),num()]; if(rel)a=a.map((v,n)=>v+(n%2?y:x)); cubic(...a); continue;}
+      if(C==='S'){let a=[num(),num(),num(),num()]; if(rel)a=a.map((v,n)=>v+(n%2?y:x)); const r1=lc2?[2*x-lc2[0],2*y-lc2[1]]:[x,y]; cubic(r1[0],r1[1],...a); continue;}
+      i++;
+    }
+    return polys;
+  }
+  const POLYS=parse(D);
+  const inPoly=(p,px,py)=>{let c=false; for(let a=0,b=p.length-1;a<p.length;b=a++){const[xa,ya]=p[a],[xb,yb]=p[b]; if((ya>py)!==(yb>py)&&px<(xb-xa)*(py-ya)/(yb-ya)+xa)c=!c;} return c;};
+  const glyph=(X,Y)=>!inPoly(POLYS[0],X,Y)?'none':(inPoly(POLYS[1],X,Y)||inPoly(POLYS[2],X,Y)?'hole':'solid');
+
+  // ---------- grid: 1 stud wide, 1 plate (0.4) tall; 3 plate rows = 1 brick ----------
+  const P=0.4, R=24, RIN=22.4, OX=26, ZC=4, STANDROWS=9, CY=STANDROWS*P+R, GS=1.15, TAN=Math.tan(14*Math.PI/180);
+  const vox=new Map(), K=(i,y,k)=>i+','+y+','+k;
+  const set=(i,y,k,c,g)=>vox.set(K(i,y,k),{i,y,k,c,g}), has=(i,y,k)=>vox.has(K(i,y,k));
+  const cxy=(i,y)=>({x:i+.5-OX, y:(y+.5)*P-CY});
+  const Y0=STANDROWS, Y1=STANDROWS+Math.ceil(2*R/P)+1;
+
+  // stand: hollow box (perimeter walls + ribs) under a solid two-plate top, plus a cradle for the coin
+  for(let y=0;y<STANDROWS;y++)for(let i=0;i<2*OX;i++){ if(Math.abs(cxy(i,y).x)>19) continue; for(let k=-3;k<=13;k++){
+    const wall=i<=8||i>=43||k<=-2||k>=12, rib=(i>=17&&i<=18)||(i>=33&&i<=34)||(k>=4&&k<=5);
+    if(y>=7||wall||rib) set(i,y,k,'black','stand'); } }
+  for(let y=Y0;y<Y0+15;y++)for(let i=0;i<2*OX;i++){ const {x,y:yy}=cxy(i,y); if(Math.abs(x)<14&&Math.hypot(x,yy)>R) for(let k=-1;k<=8;k++) set(i,y,k,'black','stand'); }
+
+  // nameplate: six 2×4 tiles on a row of plates, tilted 22.5° on four pairs of click hinges (1×2, finger on end).
+  // Hinge bases sit on 1×2 riser plates on the stand top at k 12–13 in columns x = -10, -4, 3, 9; the hinge axis is 0.4 stud behind them.
+  const PLAQUE={hingeX:[-10,-4,3,9],baseK:12,angle:22.5,carriers:[[-12,6],[-6,4],[-2,4],[2,4],[6,6]],tiles:[-12,-8,-4,0,4,8]};
+
+  // depth layout (studs, back to front): back wall 0 · cavity 1–5 (chain 2–4) · face 6 · ₿ relief 6–8 · rim 0–7
+  const KB=0, KF=6, KC=[2,3,4], RIMK=7;
+  const HALVINGS=[120,100,80,60].map(d=>d*Math.PI/180);
+  // four identical halving marks across the flat top of the rim: each 2 studs wide x 4 plates deep, evenly spaced
+  const MARK_CELLS=new Set();
+  for(const cx of [-6,-2,2,6]) for(const i of [cx+OX-1,cx+OX]){
+    const col=[]; for(let y=Y0;y<Y1;y++){ const {x,y:yy}=cxy(i,y), r=Math.hypot(x,yy); if(r<=R&&r>RIN&&yy>0) col.push(y); }
+    col.sort((a,b)=>b-a).slice(0,4).forEach(y=>MARK_CELLS.add(i+','+y)); }
+
+  // rim: a plain Dark Orange ring, 8 studs deep, with gold halving marks on its front edge
+  for(let y=Y0;y<Y1;y++)for(let i=0;i<2*OX;i++){
+    const {x,y:yy}=cxy(i,y), r=Math.hypot(x,yy);
+    if(r>R||r<=RIN) continue;
+    const a=Math.atan2(yy,x), seg=Math.floor((a+Math.PI)/(2*Math.PI)*56)%2;
+    const halving=MARK_CELLS.has(i+','+y);
+    for(let k=0;k<=RIMK;k++) set(i,y,k, (halving&&k>=6)?'gold':'dorange','rim');
+  }
+
+  // blockchain tower: 3×3 blocks two bricks tall, joined by a one-brick grey "hash" link, each stepped 1 stud
+  const BLK=6, PER=9, CHAIN=[];
+  const regionAt=(i,y)=>{ const t={solid:0,hole:0,none:0};
+    for(let a=0;a<3;a++)for(let b=0;b<2;b++){ const X=32+(i+(a+.5)/3-OX)/R*32/GS, Y=32-((y+(b+.5)/2)*P-CY)/R*32/GS; t[glyph(X,Y)]++; }
+    return t.hole>=3?'hole':(t.solid>=3?'solid':'none'); };
+  // centres of the two openings in the ₿
+  const TARGETS=PANEL.targets.map(([x,y])=>({x,y}));
+  const floorAt=(a)=>{ let b=0; for(let i=a;i<a+3;i++)for(const k of KC){ let y=Y0; while(has(i,y,k)) y++; b=Math.max(b,y); } return Math.ceil(b/3)*3; };
+  const layout=(A,e,pat)=>{ const base=floorAt(A)+3*e, out=[]; let a=A;
+    for(let n=0;n<16;n++){ const y0=base+n*PER; let fits=true;
+      for(let i=a;i<a+3;i++)for(let y=y0;y<y0+PER;y++){ const {x,y:yy}=cxy(i,y); if(Math.hypot(x,yy)>RIN) fits=false; }
+      if(!fits) break; out.push({a,y0}); a+=pat[n%pat.length]; }
+    return {base,out}; };
+  let best=null;
+  for(const pat of [[1],[1,0],[0,1],[1,1,0],[1,0,0]]) for(let A=14;A<=28;A++) for(let e=0;e<=6;e++){
+    const L=layout(A,e,pat); if(L.out.length<6) continue;
+    let cost=0; for(const t of TARGETS) cost+=Math.min(...L.out.map(b=>Math.hypot(b.a+1.5-OX-t.x,(b.y0+BLK/2)*P-CY-t.y)));
+    cost-=0.05*L.out.length;
+    if(!best||cost<best.cost) best={cost,A,e,pat,L};
+  }
+  const A0=best.A, base=best.L.base; CHAIN.push(...best.L.out);
+  for(let i=A0;i<A0+3;i++)for(const k of KC){ let y=Y0; while(has(i,y,k)) y++; for(;y<base;y++) set(i,y,k,'lbg','link'); }
+  CHAIN.forEach((b,n)=>{
+    const c=n===0?'gold':(n===CHAIN.length-1?'tClear':'tOrange');
+    // each block: three crossed layers of 1×2 / 1×1 plates (they bond the 3×3 and reach over the step), then a course of 1×1 bricks
+    for(let i=b.a;i<b.a+3;i++)for(let y=b.y0;y<b.y0+BLK;y++)for(const k of KC) set(i,y,k,c,y<b.y0+3?'chainP':'chain');
+    if(n<CHAIN.length-1){ const nx=CHAIN[n+1].a; for(let i=Math.max(b.a,nx);i<Math.min(b.a,nx)+3;i++) if(i>=b.a+(nx>b.a?1:0)&&i<b.a+3) for(let y=b.y0+BLK;y<b.y0+PER;y++)for(const k of KC) set(i,y,k,'lbg','link'); }
+  });
+  const CC=CHAIN.map(b=>({x:b.a+1.5-OX,y:(b.y0+BLK/2)*P-CY}));
+  const xline=yv=>{ if(yv<=CC[0].y) return CC[0].x+(yv-CC[0].y)*(CC[1].x-CC[0].x)/(CC[1].y-CC[0].y);
+    for(let n=1;n<CC.length;n++) if(yv<=CC[n].y) return CC[n-1].x+(yv-CC[n-1].y)*(CC[n].x-CC[n-1].x)/(CC[n].y-CC[n-1].y);
+    const m=CC.length-1; return CC[m].x+(yv-CC[m].y)*(CC[m].x-CC[m-1].x)/(CC[m].y-CC[m-1].y); };
+
+  // back wall (one stud thick) with a gold-framed slot following the tower; front face (the ₿ itself is the studs-forward panel)
+  const FACE_HOLES=new Set(PANEL.faceHoles.map(([i,y])=>i+','+y));
+  for(let y=Y0;y<Y1;y++)for(let i=0;i<2*OX;i++){
+    const {x,y:yy}=cxy(i,y), r=Math.hypot(x,yy);
+    if(r>RIN) continue;
+    const yc=(Math.floor(y/3)*3+1.5)*P-CY, rc=Math.hypot(x,yc), dx=Math.abs(x-xline(yc));   // slot stepped per brick course
+    // gold frame: 1×1 round bricks, but only where they sit on something; over the slot (lintel, and the step on the
+    // trailing edge of the lean) the cell stays orange so it becomes part of a longer brick that bridges the gap
+    const yb=Math.floor(y/3)*3, onTop=yb-1<Y0||has(i,yb-1,KB);
+    if(!(dx<=4.5&&rc<=20.5)) set(i,y,KB,(dx<=5.5&&rc<=21.4&&onTop)?'gold':'orange','back');
+    if(FACE_HOLES.has(i+','+y)) continue;
+    set(i,y,KF,'orange','front');
+  }
+  // side-stud bricks in the face hold the studs-forward ₿ panel (one 1x1 brick with a stud on its side per anchor)
+  // two mounting bricks (1x2x1⅔ with 2x2 studs on the side) carry the turntables that hold the ₿ panel
+  const MOUNT_CELLS=[];
+  for(const m of PANEL.mounts) for(const i of [m.i,m.i+1]) for(let y=m.r;y<m.r+5;y++){ vox.delete(K(i,y,KF)); MOUNT_CELLS.push(K(i,y,KF)); }
+  const mountPieces=()=>PANEL.mounts.map(m=>({i0:m.i,w:2,k0:KF,d:1,y0:m.r,h:5,c:'lbg',g:'mount',kind:'mount',size:'1x2'}));
+
+  // ---------- smooth the ₿ outline with slopes laid on their side (front view), on the two front layers ----------
+  const SLOPE_TYPES=[
+    {id:'4460b',name:'Slope 75° 2×1×3',W:2,RN:1,h:9,inv:false,price:.12},
+    {id:'2449', name:'Slope 75° 2×1×3 inverted',W:2,RN:1,h:9,inv:true,price:.14},
+    {id:'60481',name:'Slope 65° 2×1×2',W:2,RN:1,h:6,inv:false,price:.08},
+    {id:'3040', name:'Slope 45° 2×1',W:2,RN:1,h:3,inv:false,price:.05},
+    {id:'3665', name:'Slope 45° 2×1 inverted',W:2,RN:1,h:3,inv:true,price:.06},
+    {id:'4286', name:'Slope 33° 3×1',W:3,RN:2,h:3,inv:false,price:.07},
+    {id:'4287', name:'Slope 33° 3×1 inverted',W:3,RN:2,h:3,inv:true,price:.08},
+    {id:'54200',name:'Slope 30° 1×1×⅔ (cheese)',W:1,RN:1,h:2,inv:false,price:.03},
+    {id:'85984',name:'Slope 30° 1×2×⅔',W:2,RN:2,h:2,inv:false,price:.04},
+  ];
+  // is local point (u across, v up; high side at u=0) inside the slope's side profile?
+  const inProfile=(T,u,v)=>{ const F=T.W-T.RN; if(u<=F) return true; const t=T.h*(T.W-u)/T.RN; return T.inv? v>=T.h-t : v<=t; };
+  const covCache=new Map();
+  const pieceCov=(T,s,c,r)=>{ const key=T.id+s+c+','+r; if(covCache.has(key)) return covCache.get(key);
+    let n=0; for(let a=0;a<6;a++)for(let b=0;b<6;b++){ let u=c+(a+.5)/6; if(s<0) u=T.W-u; if(inProfile(T,u,r+(b+.5)/6)) n++; }
+    const f=n/36; covCache.set(key,f); return f; };
+  const idealCov=new Map();
+  const ideal=(i,y)=>{ const key=i+','+y; if(idealCov.has(key)) return idealCov.get(key);
+    let n=0; for(let a=0;a<6;a++)for(let b=0;b<4;b++){ const X=32+(i+(a+.5)/6-OX)/R*32/GS, Y=32-((y+(b+.5)/4)*P-CY)/R*32/GS; if(glyph(X,Y)==='solid') n++; }
+    const f=n/24; idealCov.set(key,f); return f; };
+  const isRel=(i,y)=>{ const v=vox.get(K(i,y,KF+1)); return !!v&&v.g==='relief'; };
+  const isFace=(i,y)=>{ const v=vox.get(K(i,y,KF)); return !!v&&v.g==='front'&&!has(i,y,KF+1); };
+  const isHole=(i,y)=>{ const {x,y:yy}=cxy(i,y); return Math.hypot(x,yy)<=RIN&&!has(i,y,KF); };
+  const nearHole=(i,y)=>{ for(let a=-1;a<=1;a++)for(let b=-2;b<=2;b++) if(isHole(i+a,y+b)) return true; return false; };
+  const SLOPE_MIN=1e9;   // slopes retired: the ₿ is now a studs-forward panel
+  const SLOPES=[], claimed=new Map();   // claimed: "i,y" -> slope index
+  let ri0=1e9,ri1=-1e9,ry0=1e9,ry1=-1e9;
+  for(const v of vox.values()) if(v.g==='relief'&&v.k===KF+1){ ri0=Math.min(ri0,v.i);ri1=Math.max(ri1,v.i);ry0=Math.min(ry0,v.y);ry1=Math.max(ry1,v.y); }
+  const cands=[];
+  for(const T of SLOPE_TYPES) for(const s of [1,-1]) for(let i0=ri0-3;i0<=ri1+1;i0++) for(let y0=ry0-T.h;y0<=ry1+1;y0++){
+    let gain=0, ok=true;
+    for(let c=0;c<T.W&&ok;c++) for(let r=0;r<T.h;r++){ const i=i0+c,y=y0+r, m=isRel(i,y)?1:0;
+      if((!m&&!isFace(i,y))||nearHole(i,y)){ ok=false; break; }
+      const q=ideal(i,y); gain+=Math.abs(m-q)-Math.abs(pieceCov(T,s,c,r)-q); }
+    if(ok&&gain>SLOPE_MIN) cands.push({T,s,i0,y0,gain});
+  }
+  cands.sort((a,b)=>b.gain-a.gain);
+  const colOf=(C,c)=>C.s>0?c:C.T.W-1-c;                // local column index (0 = high side) of piece column c
+  const hasStudTop=(C,c)=>C.T.inv||colOf(C,c)<C.T.W-C.T.RN;
+  const hasBottom=(C,c)=>!C.T.inv||colOf(C,c)<C.T.W-C.T.RN;
+  const supportAt=(i,y)=>{ if(isRel(i,y)&&!claimed.has(i+','+y)) return true; const n=claimed.get(i+','+y); if(n===undefined) return false;
+    const S=SLOPES[n]; return y===S.y0+S.T.h-1 && hasStudTop(S,i-S.i0); };
+  let added=true;
+  while(added){ added=false;
+    for(const C of cands){ if(C.done) continue;
+      const {T,i0,y0}=C; let free=true;
+      for(let c=0;c<T.W&&free;c++) for(let r=0;r<T.h;r++) if(claimed.has((i0+c)+','+(y0+r))){ free=false; break; }
+      if(!free){ C.done=true; continue; }
+      let sup=false, exposed=true;
+      for(let c=0;c<T.W;c++){ const i=i0+c;
+        if(hasBottom(C,c)&&supportAt(i,y0-1)) sup=true;
+        if(!hasStudTop(C,c)&&isRel(i,y0+T.h)&&!claimed.has(i+','+(y0+T.h))) exposed=false;       // sloped face must not be buried
+        if(!hasBottom(C,c)&&isRel(i,y0-1)&&!claimed.has(i+','+(y0-1))) exposed=false; }
+      // clean-edge rules: nothing solid beyond the sloped side, solid all along the flat side,
+      // and the outline must carry on past the slope's end (no isolated horns or notches)
+      const F=T.W-T.RN, cLow=C.s>0?i0+T.W:i0-1, cHigh=C.s>0?i0-1:i0+T.W, hiCol=C.s>0?i0:i0+T.W-1, loCol=C.s>0?i0+T.W-1:i0;
+      const solid=(i,y)=>isRel(i,y)||claimed.has(i+','+y);
+      let clean=true;
+      for(let r=0;r<T.h;r++){ if(isRel(cLow,y0+r)) clean=false; if(!solid(cHigh,y0+r)) clean=false; }
+      if(!T.inv){ if(!solid(hiCol,y0+T.h)&&!solid(cHigh,y0+T.h)) clean=false; for(let c=0;c<T.W;c++) if(!supportAt(i0+c,y0-1)) clean=false; }
+      else { let held=0; for(let c=0;c<T.W;c++) if(isRel(i0+c,y0+T.h)&&!claimed.has((i0+c)+','+(y0+T.h))) held++;   // hangs from the bricks above
+        if(held<Math.ceil(T.W/2)) clean=false; sup=true; }
+      if(!sup||!exposed||!clean) continue;
+      const n=SLOPES.length; SLOPES.push({T,s:C.s,i0,y0});
+      for(let c=0;c<T.W;c++) for(let r=0;r<T.h;r++) claimed.set((i0+c)+','+(y0+r),n);
+      C.done=true; added=true;
+    }
+  }
+  // apply: slope cells become orange face behind, the two front layers are the slopes themselves
+  const slopeCells=new Set(MOUNT_CELLS);
+  for(const S of SLOPES) for(let c=0;c<S.T.W;c++) for(let r=0;r<S.T.h;r++){ const i=S.i0+c,y=S.y0+r;
+    vox.delete(K(i,y,KF+1)); vox.delete(K(i,y,KF+2)); set(i,y,KF,'orange','front');
+    slopeCells.add(K(i,y,KF+1)); slopeCells.add(K(i,y,KF+2)); }
+  const slopePieces=()=>{ const out=[]; for(const S of SLOPES) for(const k of [KF+1,KF+2]) out.push({i0:S.i0,w:S.T.W,k0:k,d:1,y0:S.y0,h:S.T.h,c:'white',g:'relief',kind:'slope',size:S.T.id,slope:S}); return out; };
+
+  // reinforcement 1: two hidden ribs tie the face to the back wall, turning the coin into a stiff box.
+  // Rib bricks run front to back; on alternate courses they take over the wall cells, so ribs and walls interlock like a brick corner.
+  for(const i of [10,41]) for(let y=Y0;y<Y1;y++){
+    const {x,y:yy}=cxy(i,y); if(Math.hypot(x,yy)>RIN) continue;
+    for(let k=KB+1;k<KF;k++) if(!has(i,y,k)) set(i,y,k,'orange','rib');
+    if(Math.floor(y/3)%2===0){ for(const k of [KB,KF]){ const v=vox.get(K(i,y,k)); if(v&&v.c==='orange') set(i,y,k,'orange','rib'); } }
+  }
+  // reinforcement 2: the cradle grips the lower front and back of the coin with black lips, so it sits in a slot
+  for(let y=Y0;y<Y1;y++)for(let i=0;i<2*OX;i++){
+    const {x,y:yy}=cxy(i,y); if(yy>=-19||Math.hypot(x,yy)>R) continue;
+    for(const k of [KB-1,RIMK,RIMK+1]) if(!has(i,y,k)) set(i,y,k,'black','stand');
+  }
+
+  // mempool: loose 1×1 round plates around the base of the tower
+  let seed=21; const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+  const MEM=[], memC=['tOrange','tBlue','tGreen','tClear','tOrange'], hts={};
+  for(let n=0;n<36;n++){
+    const i=OX-11+Math.floor(rnd()*22), k=1+Math.floor(rnd()*5);
+    let y=Y0; while(y<Y1&&(has(i,y,k)||Math.hypot(cxy(i,y).x,cxy(i,y).y)>RIN)) y++;
+    const s=i+','+k; hts[s]=hts[s]||0; MEM.push({i,y:y+hts[s]++,k,c:memC[Math.floor(rnd()*memC.length)],jit:(rnd()-.5)*.14});
+  }
+
+  // ---------- partition into real parts, staggering seams against the row below ----------
+  const ZOR=new Set(['rim','relief','rib']);                 // these run front-to-back
+  let maxY=0; let xBands=new Set(), pieces, seams, internal, aligned, floating, owner;
+  // stand: lay each wall along its own direction; where walls meet (corners, junctions) and in solid areas,
+  // alternate direction every layer so corners weave together and the top plates cross like plywood
+  const runMemo=new Map();
+  const standRun=(v,di,dk)=>{ let n=1; for(const sg of [1,-1]){ let t=1; while(true){ const u=vox.get(K(v.i+sg*di*t,v.y,v.k+sg*dk*t)); if(!u||u.g!==v.g) break; n++; t++; } } return n; };
+  const standZ=v=>{ const key=K(v.i,v.y,v.k); if(runMemo.has(key)) return runMemo.get(key);
+    const rx=standRun(v,1,0), rz=standRun(v,0,1);
+    const z=(rx>=4&&rz>=4)?(v.y%2===1):(rz>rx); runMemo.set(key,z); return z; };
+  const isZ=(v)=>v.g==='stand'?standZ(v):v.g==='chainP'?((v.y-base)%PER)===1:(v.g==='chain'||v.g==='link')?Math.floor(v.y/3)%2===1:(ZOR.has(v.g)&&!(v.g==='relief'&&xBands.has(Math.floor(v.y/3))));
+  // NOBRICK: cells (by course) that must be laid as plates, so a plate beside an overhang can reach over to a supported cell
+  const NOBRICK=new Set();
+  for(let iter=0;iter<12;iter++){
+  seams={};                                       // seams[row] = Set of "axis|line|pos"
+  const addSeam=(row,s)=>{ (seams[row]=seams[row]||new Set()).add(s); };
+  internal=0; aligned=0;
+  pieces=[];
+  // sizes that are made, affordable, and in stock in each colour
+  const TRANS=new Set(['tOrange','tClear','tBlue','tGreen']);
+  // only part/colour combinations that LEGO has actually produced in quantity (checked against Rebrickable set inventories)
+  const sizes=(kind,c,pair,g)=>{
+    if(kind==='brick'&&c==='orange'&&g==='snot') return [1];   // 1x1 bricks with a stud on the side
+    if(TRANS.has(c)) return kind==='brick'?[1]:[2,1];    // trans: 1×1 bricks, 1×1 and 1×2 plates (no trans-orange 1×2 brick exists)
+    if(c==='gold') return kind==='brick'?[1]:(kind==='tile'?[2,1]:(pair?[2]:[1]));   // Pearl Gold: 1×1 round bricks, 1×1 / 2×2 plates, 1×2 tiles
+    if(kind==='tile') return [4,2,1];                    // skip pricey 1×3, 2×3, 1×6, 1×8 tiles
+    if(c==='dorange') return kind==='brick'?(pair?[2]:[4,3,2,1]):(pair?[6,4,2]:[6,4,3,2,1]);   // no Dark Orange 2×3/2×4 bricks, 2×3 or 1×8 plates
+    if(kind==='brick') return pair?[4,3,2,1]:[6,4,3,2,1];   // no Orange 1×8 brick; no 2×6 / 2×8 bricks
+    return [8,6,4,3,2,1];
+  };
+  const canPair=(c,kind,g)=>!TRANS.has(c)&&!(c==='gold'&&kind!=='plate')&&g!=='snot';
+  const MOUNT_SET=new Set(MOUNT_CELLS);
+  var partition=function(cells, yBot, rows, kind){
+    // cells: array of {i,k,c,g}; returns pieces spanning rows yBot..yBot+rows-1
+    const below=seams[yBot-1]||new Set();
+    const byLine={};
+    for(const v of cells){
+      const z=isZ(v), line=z?v.i:v.k, pos=z?v.k:v.i;
+      const key=(z?'z':'x')+'|'+line; (byLine[key]=byLine[key]||[]).push({pos,c:v.c,g:v.g});
+    }
+    const cellSet=new Set(); for(const key in byLine) for(const v of byLine[key]) cellSet.add(key+'|'+v.pos+'|'+v.c+'|'+v.g);
+    const runs={};
+    for(const key in byLine){
+      const arr=byLine[key].sort((a,b)=>a.pos-b.pos); let cur=null; runs[key]=[];
+      for(const v of arr){ if(cur&&v.pos===cur.e+1&&v.c===cur.c&&v.g===cur.g) cur.e++; else { cur={s:v.pos,e:v.pos,c:v.c,g:v.g,paired:false}; runs[key].push(cur); } }
+    }
+    const keys=Object.keys(runs).sort((a,b)=>{const[pa,la]=a.split('|'),[pb,lb]=b.split('|'); return pa.localeCompare(pb)||(+la)-(+lb);});
+    // support: is there anything to sit on directly under cell (line,pos)? Every piece must rest on at least one stud
+    // of the layer below, so it can be placed when building bottom-up (nothing has to be pushed on from underneath)
+    const supAt=(ax,ln,q)=>{ if(yBot===0) return true; const [i,k]=ax==='x'?[q,ln]:[ln,q]; return vox.has(K(i,yBot-1,k))||MOUNT_SET.has(K(i,yBot-1,k)); };
+    const runUnsup=(ax,ln,r)=>{ for(let q=r.s;q<=r.e;q++) if(supAt(ax,ln,q)) return false; return true; };
+    for(const key of keys){
+      const [ax,lineS]=key.split('|'), line=+lineS, nextKey=ax+'|'+(line+1);
+      for(const run of runs[key]){
+        if(run.paired) continue;
+        let pair=false;
+        const par=(kind==='brick'?Math.floor(yBot/3):yBot)%2;
+        const covered=(ln)=>{ for(let q=run.s;q<=run.e;q++) if(cellSet.has(ax+'|'+ln+'|'+q+'|'+run.c+'|'+run.g)) return true; return false; };
+        const mayPair=((line+par)%2===0) || (!covered(line-1)&&!covered(line+2));
+        const findP=ln=>(runs[ax+'|'+ln]||[]).find(r=>!r.paired&&r.s===run.s&&r.e===run.e&&r.c===run.c&&r.g===run.g);
+        let partner=canPair(run.c,kind,run.g)?findP(line+1):null;
+        if(partner){
+          const need=runUnsup(ax,line,run)||runUnsup(ax,line+1,partner);          // pair an overhanging strip with a supported one
+          const nxt=findP(line+2), steal=nxt&&runUnsup(ax,line+2,nxt)&&!runUnsup(ax,line+1,partner)&&!runUnsup(ax,line,run);
+          if(steal||(!need&&!mayPair)) partner=null;
+        }
+        if(partner){ partner.paired=true; pair=true; }
+        run.paired=true;
+        const len=run.e-run.s+1, lens=sizes(kind,run.c,pair,run.g), cost=new Array(len+1).fill(Infinity), from=new Array(len+1);
+        cost[0]=0;
+        for(let p=1;p<=len;p++) for(const l of lens){ if(l>p) continue; const b=run.s+p-l; let c=cost[p-l]+1;
+          if(p-l>0){ const hit=below.has(ax+'|'+line+'|'+b)||(pair&&below.has(ax+'|'+(line+1)+'|'+b)); if(hit) c+=(kind==='tile'?0.3:2.2); }   // tiles are caps: fewer pieces beats staggering
+          let held=false; for(let q=b;q<b+l&&!held;q++) held=supAt(ax,line,q)||(pair&&supAt(ax,line+1,q));
+          if(!held) c+=40;
+          if(c<cost[p]){cost[p]=c;from[p]=l;} }
+        if(!isFinite(cost[len])&&pair){ partner.paired=false; pair=false; const l2=sizes(kind,run.c,false,run.g);   // e.g. odd run of a 2-wide-only part: lay it 1 wide
+          cost.fill(Infinity); cost[0]=0;
+          for(let p=1;p<=len;p++) for(const l of l2){ if(l>p) continue; const b=run.s+p-l; let c=cost[p-l]+1;
+            if(p-l>0&&below.has(ax+'|'+line+'|'+b)) c+=2.2;
+            let held=false; for(let q=b;q<b+l&&!held;q++) held=supAt(ax,line,q); if(!held) c+=40;
+            if(c<cost[p]){cost[p]=c;from[p]=l;} } }
+        const segs=[]; for(let p=len;p>0;p-=from[p]) segs.unshift([p-from[p],from[p]]);
+        segs.forEach(([off,l],n)=>{
+          const s=run.s+off, w=pair?2:1;
+          const pc= ax==='x' ? {i0:s,w:l,k0:line,d:w} : {i0:line,w:w,k0:s,d:l};
+          Object.assign(pc,{y0:yBot,h:rows,c:run.c,g:run.g,kind,size:Math.min(l,w)+'x'+Math.max(l,w)});
+          pieces.push(pc);
+          if(n>0){ internal++; const hit=below.has(ax+'|'+line+'|'+s)||(pair&&below.has(ax+'|'+(line+1)+'|'+s)); if(hit) aligned++; }
+        });
+      }
+    }
+  }
+  var recordSeams=function(fromIdx){
+    for(let n=fromIdx;n<pieces.length;n++){ const p=pieces[n];
+      for(let r=p.y0;r<p.y0+p.h;r++){
+        for(let a=0;a<p.d;a++){ addSeam(r,'x|'+(p.k0+a)+'|'+p.i0); addSeam(r,'x|'+(p.k0+a)+'|'+(p.i0+p.w)); }
+        for(let a=0;a<p.w;a++){ addSeam(r,'z|'+(p.i0+a)+'|'+p.k0); addSeam(r,'z|'+(p.i0+a)+'|'+(p.k0+p.d)); }
+      }
+    }
+  }
+  const rowsMap={}; for(const v of vox.values())(rowsMap[v.y]=rowsMap[v.y]||[]).push(v);
+  maxY=Math.max(...Object.keys(rowsMap).map(Number));
+  for(let b=0;b*3<=maxY;b++){
+    const y=b*3, r0=rowsMap[y]||[], brickCells=[], taken=new Set();
+    for(const v of r0){ if(NOBRICK.has(v.i+','+b+','+v.k)) continue; const u1=vox.get(K(v.i,y+1,v.k)), u2=vox.get(K(v.i,y+2,v.k));
+      if((v.c!=='gold'||v.g==='back')&&v.g!=='chainP'&&!(v.g==='stand'&&y+2>=STANDROWS-2&&y<STANDROWS)&&u1&&u2&&u1.c===v.c&&u2.c===v.c&&u1.g===v.g&&u2.g===v.g){ brickCells.push(v); taken.add(v.i+','+v.k); } }
+    const start=pieces.length; partition(brickCells,y,3,'brick'); recordSeams(start);
+    for(let r=y;r<y+3;r++){
+      const pc=(rowsMap[r]||[]).filter(v=>!taken.has(v.i+','+v.k));
+      const s2=pieces.length; partition(pc,r,1,'plate'); recordSeams(s2);
+    }
+  }
+
+  pieces.push(...slopePieces()); pieces.push(...mountPieces());
+  // ---------- connectivity: every piece must be stud-connected to the stand ----------
+  owner=new Map();
+  pieces.forEach((p,n)=>{ for(let a=0;a<p.w;a++)for(let d=0;d<p.d;d++)for(let r=p.y0;r<p.y0+p.h;r++) owner.set(K(p.i0+a,r,p.k0+d),n); });
+  const adj=pieces.map(()=>new Set());
+  const topStud=(p,a)=>p.kind!=='slope'||hasStudTop(p.slope,a), botStud=(p,a)=>p.kind!=='slope'||hasBottom(p.slope,a);
+  pieces.forEach((p,n)=>{ for(let a=0;a<p.w;a++)for(let d=0;d<p.d;d++){ if(!topStud(p,a)) continue; const o=owner.get(K(p.i0+a,p.y0+p.h,p.k0+d)); if(o!==undefined&&o!==n&&botStud(pieces[o],p.i0+a-pieces[o].i0)){adj[n].add(o);adj[o].add(n);} } });
+  const seen=new Uint8Array(pieces.length), q=[];
+  pieces.forEach((p,n)=>{ if(p.y0===0){seen[n]=1;q.push(n);} });
+  while(q.length){ const n=q.pop(); for(const m of adj[n]) if(!seen[m]){seen[m]=1;q.push(m);} }
+  floating=pieces.filter((p,n)=>!seen[n]);
+
+    // every piece must rest on something (or the ground), so the model can be built bottom-up
+    let grewNB=false;
+    pieces.forEach((p,n)=>{ if(p.y0===0) return; let held=false;
+      for(let a=0;a<p.w&&!held;a++)for(let d=0;d<p.d&&!held;d++) if(owner.has(K(p.i0+a,p.y0-1,p.k0+d))) held=true;
+      if(held) return; const c=Math.floor(p.y0/3);
+      for(let a=0;a<p.w;a++)for(let d=0;d<p.d;d++) for(const [di,dk] of [[-1,0],[1,0],[0,-1],[0,1],[0,0]]){ const key=(p.i0+a+di)+','+c+','+(p.k0+d+dk); if(!NOBRICK.has(key)){NOBRICK.add(key);grewNB=true;} } });
+    if(!floating.length&&!grewNB) break;
+    let grew=false;
+    if(!floating.length) continue;
+    for(const p of floating) if(p.g==='relief') for(let r=p.y0;r<p.y0+p.h;r++){ const b=Math.floor(r/3); if(!xBands.has(b)){xBands.add(b);grew=true;} }
+    if(!grew){ // widen: also convert neighbouring bands
+      for(const b of [...xBands]){ xBands.add(b-1); xBands.add(b+1); }
+    }
+  }
+  // joint check: where two same-colour pieces meet at the start of a course, is there also a joint directly below?
+  let joints=0, stacked=0;
+  const own=(i,y,k)=>owner.get(K(i,y,k));
+  for(const [key,n] of owner){ const [i,y,k]=key.split(',').map(Number); if(y===0||pieces[n].y0!==y) continue;
+    for(const [di,dk] of [[1,0],[0,1]]){ const m=own(i+di,y,k+dk); if(m===undefined||m===n||pieces[m].y0!==y) continue;
+      const a=own(i,y-1,k), b=own(i+di,y-1,k+dk); if(a===undefined||b===undefined) continue;
+      joints++; if(a!==b) stacked++; } }
+  // ---------- smooth finish: tiles on every exposed top (not on the chain) ----------
+  const tiles=[];
+  { const top={}, memBase=new Set(MEM.map(m=>K(m.i,m.y,m.k)));
+    // no tile where something has to plug onto the studs: under a mempool plate, or under the nameplate hinges
+    const plaqueCell=v=>v.g==='stand'&&v.y===STANDROWS-1&&PLAQUE.hingeX.includes(v.i-OX)&&v.k>=11&&v.k<=13;
+    // tops inside the closed coin (the cavity floor between back wall and face) cannot be seen: leave the studs
+    const hidden=v=>v.k>=KB+1&&v.k<=KF-1&&Math.hypot(cxy(v.i,v.y+1).x,cxy(v.i,v.y+1).y)<=RIN;
+    const exposed=v=>!(has(v.i,v.y+1,v.k)||slopeCells.has(K(v.i,v.y+1,v.k))||v.g==='chain'||v.g==='chainP'||v.g==='link'||memBase.has(K(v.i,v.y+1,v.k))||plaqueCell(v)||hidden(v));
+    for(const v of vox.values()){ if(!exposed(v)) continue;
+      // a rim top that is a single stud deep (the ledge in front of the face, behind the back wall) is tiled sideways, along the step
+      let g=v.g; if(v.g==='rim'){ const nb=k=>{ const u=vox.get(K(v.i,v.y,k)); return u&&u.g==='rim'&&exposed(u); }; if(!nb(v.k-1)&&!nb(v.k+1)) g='rimStrip'; }
+      (top[v.y]=top[v.y]||[]).push({i:v.i,k:v.k,c:v.c,g}); }
+    const save=pieces.length;
+    for(const y in top){ partition(top[y],+y+1,1,'tile'); }
+    tiles.push(...pieces.splice(save));
+  }
+  let hanging=0; pieces.forEach((p,n)=>{ if(!p.y0) return; let held=false; for(let a=0;a<p.w&&!held;a++)for(let d=0;d<p.d&&!held;d++) if(owner.has(K(p.i0+a,p.y0-1,p.k0+d))) held=true; if(!held) hanging++; });
+  return {hanging,P,R,OX,CY,ZC,PLAQUE,STANDROWS,vox,pieces,tiles,MEM,CHAIN,chainPlan:best,TARGETS,floating,internal,aligned,joints,stacked,maxY,SLOPES,SLOPE_TYPES,glyphFn:glyph};
+}
+
+
+(function(){
+  const $=id=>document.getElementById(id);
+  const COL={
+    orange:{name:'Orange',bl:4,hex:'#FE8A18'},
+    dorange:{name:'Dark Orange',bl:68,hex:'#A95500'},
+    white:{name:'White',bl:1,hex:'#F2F3F2'},
+    black:{name:'Black',bl:11,hex:'#15181B'},
+    lbg:{name:'Light Bluish Gray',bl:86,hex:'#A0A5A9'},
+    gold:{name:'Pearl Gold',bl:115,hex:'#AA7F2E',render:'#C89A3E'},
+    tOrange:{name:'Trans-Orange',bl:98,hex:'#F08F1C',trans:true},
+    tClear:{name:'Trans-Clear',bl:12,hex:'#DDEEF4',trans:true},
+    tBlue:{name:'Trans-Light Blue',bl:15,hex:'#AEEFEC',trans:true},
+    tGreen:{name:'Trans-Green',bl:20,hex:'#84B68D',trans:true}
+  };
+  const ORDER=['orange','dorange','white','black','lbg','gold','tOrange','tClear','tBlue','tGreen'];
+  const PART={
+    brick:{'1x1':'3005','1x2':'3004','1x3':'3622','1x4':'3010','1x6':'3009','1x8':'3008','2x2':'3003','2x3':'3002','2x4':'3001','2x6':'2456','2x8':'3007'},
+    plate:{'1x1':'3024','1x2':'3023','1x3':'3623','1x4':'3710','1x6':'3666','1x8':'3460','2x2':'3022','2x3':'3021','2x4':'3020','2x6':'3795','2x8':'3034'},
+    tile:{'1x1':'3070','1x2':'3069','1x3':'63864','1x4':'2431','1x6':'6636','1x8':'4162','2x2':'3068','2x3':'26603','2x4':'87079','2x6':'69729'}
+  };
+  const KIND={brick:'Brick',plate:'Plate',tile:'Tile'};
+  // typical new-part BrickLink prices (EUR) for a common colour, with colour and scarcity multipliers
+  const BASE={'brick 1x1':.05,'brick 1x2':.06,'brick 1x3':.09,'brick 1x4':.09,'brick 1x6':.15,'brick 1x8':.22,'brick 2x2':.09,'brick 2x3':.11,'brick 2x4':.13,
+    'plate 1x1':.03,'plate 1x2':.04,'plate 1x3':.05,'plate 1x4':.06,'plate 1x6':.09,'plate 1x8':.12,'plate 2x2':.05,'plate 2x3':.06,'plate 2x4':.08,'plate 2x6':.15,'plate 2x8':.22,
+    'tile 1x1':.04,'tile 1x2':.05,'tile 1x3':.10,'tile 1x4':.09,'tile 1x6':.15,'tile 1x8':.28,'tile 2x2':.06,'tile 2x4':.20};
+  const CMUL={black:1,white:1,lbg:1,orange:1.3,dorange:1.8,gold:2,tOrange:1.6,tClear:1.4,tBlue:1.5,tGreen:1.5};
+  const SLOPE_BY_ID={}; 
+  const unit=(kind,size,c,g)=>g==='mount'?0.15:g==='snot'?0.05:kind==='slope'?SLOPE_BY_ID[size].price:(kind==='brick'&&c==='gold')?0.10:((BASE[kind+' '+size]||0.1)*CMUL[c]);
+  const partOf=p=>{
+    if(p.g==='mount') return ['22885','Brick 1×2×1⅔ with studs on side'];
+    if(p.g==='snot') return ['87087','Brick 1×1 with stud on side'];
+    if(p.kind==='slope') return [p.size,SLOPE_BY_ID[p.size].name];
+    if(p.kind==='brick'&&p.c==='gold') return ['3062','Round brick 1×1'];
+    if(p.kind==='brick'&&COL[p.c].trans&&p.size==='1x2') return ['3065','Brick 1×2 (no tube)'];
+    return [PART[p.kind][p.size],KIND[p.kind]+' '+p.size.replace('x','×')];
+  };
+
+  const tilePart=t=>(t.c==='gold'&&t.size==='1x1')?['98138','Round tile 1×1']:[PART.tile[t.size],'Tile '+t.size.replace('x','×')];
+  const PANEL_NAMES={'3024':'Plate 1×1','3023':'Plate 1×2','3623':'Plate 1×3','3710':'Plate 1×4','3666':'Plate 1×6','3460':'Plate 1×8','3022':'Plate 2×2','3021':'Plate 2×3','3020':'Plate 2×4','3795':'Plate 2×6','3034':'Plate 2×8',
+    '3070':'Tile 1×1','3069':'Tile 1×2','26603':'Tile 2×3','69729':'Tile 2×6','4162':'Tile 1×8','3031':'Plate 4×4','3032':'Plate 4×6','3958':'Plate 6×6','63864':'Tile 1×3','2431':'Tile 1×4','6636':'Tile 1×6','4162':'Tile 1×8','3068':'Tile 2×2','87079':'Tile 2×4'};
+  const panelPartName=pid=>{ if(PANEL.shapes[pid]) return {name:PANEL.shapes[pid].name,price:PANEL.shapes[pid].price};
+    const nm=PANEL_NAMES[pid]||pid, key=nm.toLowerCase().replace('×','x'); return {name:nm,price:BASE[key]||0.06}; };
+  const M=buildModel(), {P,OX,CY,ZC,vox,pieces,tiles,MEM,CHAIN,maxY}=M;
+  M.SLOPE_TYPES.forEach(T=>SLOPE_BY_ID[T.id]=T);
+  const COURSES=Math.ceil((maxY+1)/3);
+  const course=y=>Math.floor(y/3);
+
+  // bags: split courses into 7 bags of roughly equal piece count
+  const perCourse=new Array(COURSES+1).fill(0);
+  pieces.forEach(p=>perCourse[course(p.y0)]++); tiles.forEach(t=>perCourse[Math.min(COURSES-1,course(t.y0))]++); MEM.forEach(m=>perCourse[course(m.y)]++);
+  const NB=7, total0=perCourse.reduce((a,b)=>a+b,0), bagOf=[]; let acc=0;
+  for(let c=0;c<COURSES;c++){ bagOf[c]=Math.min(NB,1+Math.floor(acc/total0*NB)); acc+=perCourse[c]; }
+  const bagOfY=y=>bagOf[Math.min(COURSES-1,course(y))];
+
+  const st={layer:COURSES,cut:false,tiles:true,spin:true,view:'angle',bag:0};
+
+  // controls that don't need 3D
+  const sel=$('bag'); sel.innerHTML='<option value="0">Whole set</option>'+Array.from({length:NB},(_,n)=>`<option value="${n+1}">Bag ${n+1}</option>`).join('')+`<option value="${NB+1}">Bag ${NB+1}: the ₿</option>`;
+  sel.onchange=()=>{ st.bag=+sel.value; renderParts(); };
+  $('cFloat').textContent=M.floating.length+PANEL.stats.floating; $('cHang').textContent=M.hanging;
+  const shapedN=PANEL.pieces.filter(q=>PANEL.shapes[q.pid]).length;
+  $('panelTxt').textContent=`Built upright, so every straight edge sits exactly on the stud grid, then mounted at the logo's lean. ${PANEL.stats.pieces} white pieces in four layers; the ${shapedN} curved pieces are quarter-circle plates and nested quarter-circle tiles, so the curves are true arcs and the front is flush tiles.`;
+  $('cPanel').textContent='2 turntables';
+  $('cPanelTxt').textContent=`hold the ₿ at ${Math.abs(PANEL.alpha_deg).toFixed(2)}°. Their spacing is 14 across and 18 up on the ₿, and 18 across and 14 up on the coin: exactly the same distance, so the angle is locked with no play. Every panel piece traces back to them.`;
+  $('cJoint').textContent=(100*M.stacked/M.joints).toFixed(1)+'%';
+  $('chainTxt').textContent=`${CHAIN.length-2} Trans-Orange blocks, each three crossed layers of plates under a course of 1×1 bricks, stepped one stud to the right so the tower leans with the ₿.`;
+
+  function renderParts(){
+    const rows={}, inBag=y=>!st.bag||bagOfY(y)===st.bag;
+    const add=(part,label,c,n,u)=>{ const k=part+'|'+c; (rows[k]=rows[k]||{part,label,c,n:0,u}).n+=n; };
+    pieces.forEach(p=>{ if(!inBag(p.y0)) return; const [part,label]=partOf(p); add(part,label,p.c,1,unit(p.kind,p.size,p.c,p.g)); });
+    if(!st.bag||st.bag===NB+1) add('3680c02','Turntable 2×2 plate','black',PANEL.mounts.length,0.30);
+    if(!st.bag||st.bag===NB+1) PANEL.pieces.forEach(q=>{ if(q.layer===4&&!st.tiles) return; const nm=panelPartName(q.pid); add(q.pid,nm.name,'white',1,nm.price); });
+    if(st.tiles) tiles.forEach(t=>{ if(inBag(t.y0)){ const [pp,lab]=tilePart(t); add(pp,lab,t.c,1,t.c==='gold'&&t.size==='1x1'?0.08:unit('tile',t.size,t.c)); } });
+    MEM.forEach(m=>{ if(inBag(m.y)) add('4073','Round plate 1×1',m.c,1,0.03*CMUL[m.c]); });
+    if(!st.bag||st.bag===1){ add('87079','Tile 2×4','black',6,0.20); add('3795','Plate 2×6','black',2,0.15); add('3020','Plate 2×4','black',3,0.08); add('3023','Plate 1×2','black',4,0.04);
+      add('44302','Hinge plate 1×2 locking, 2 fingers on end','black',4,0.12); add('44301b','Hinge plate 1×2 locking, 1 finger on end','black',4,0.10); }
+    const list=Object.values(rows).sort((a,b)=>ORDER.indexOf(a.c)-ORDER.indexOf(b.c)||a.label.localeCompare(b.label,undefined,{numeric:true}));
+    let total=0, cost=0; const tb=$('parts'); tb.innerHTML='';
+    for(const r of list){
+      total+=r.n; cost+=r.n*r.u; const c=COL[r.c], tr=document.createElement('tr');
+      tr.innerHTML=`<td>${r.label}</td><td><span class="cname"><i class="sw" style="background:${c.hex}"></i>${c.name}</span></td><td class="n mono">${r.part}</td><td class="n mono">${c.bl}</td><td class="n">${r.n.toLocaleString()}</td><td class="n">${(r.n*r.u).toFixed(2)}</td>`;
+      tb.appendChild(tr);
+    }
+    lastList=list;
+    $('ptotal').textContent=`${total.toLocaleString()} pieces · ${list.length} lots · about €${Math.round(cost/5)*5} in parts${st.bag?` for bag ${st.bag}`:''}`;
+    if(!st.bag){
+      $('sPieces').textContent=total.toLocaleString();
+      $('sCost').textContent='€'+Math.round(cost/10)*10;
+      $('eyebrow').textContent=`Brick-built display model · ${total.toLocaleString()} pieces · ${NB+1} bags`;
+    }
+    $('sH').textContent=((maxY+1)*0.32+(st.tiles?0.32:0.17)).toFixed(0);
+  }
+  let lastList=[];
+  function wantedXml(){
+    return '<INVENTORY>\n'+lastList.map(r=>`<ITEM><ITEMTYPE>P</ITEMTYPE><ITEMID>${r.part}</ITEMID><COLOR>${COL[r.c].bl}</COLOR><MINQTY>${r.n}</MINQTY><CONDITION>N</CONDITION></ITEM>`).join('\n')+'\n</INVENTORY>';
+  }
+  $('copyXml').onclick=()=>{
+    const xml=wantedXml(), box=$('xmlBox'), msg=$('xmlMsg'), label=st.bag?`bag ${st.bag}`:'whole set';
+    const fallback=()=>{ box.value=xml; box.hidden=false; box.focus(); box.select(); msg.textContent='Select all and copy the text below'; };
+    try{ navigator.clipboard.writeText(xml).then(()=>{ msg.textContent=`Copied ${lastList.length} lots (${label})`; box.hidden=true; },fallback); }catch(e){ fallback(); }
+  };
+  function labels(){
+    const added=pieces.filter(p=>course(p.y0)===st.layer-1).length;
+    $('layerLbl').innerHTML=`Course ${st.layer} of ${COURSES} · <span>Bag ${bagOf[st.layer-1]}</span>`;
+    $('layerAdd').textContent=`+${added} parts this course`;
+  }
+  function tag(){ $('hudTag').textContent=`${{front:'Front',angle:'¾ view',back:'Back'}[st.view]} · ${st.tiles?'smooth tiles':'studs'}${st.cut?' · cutaway':''}`; }
+
+  if(!window.THREE){ document.querySelector('.stage').insertAdjacentHTML('afterbegin','<p class="fallback">The 3D viewer could not load. Reload the page to try again.</p>'); renderParts(); labels(); return; }
+
+  const canvas=$('view');
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  renderer.outputEncoding=THREE.sRGBEncoding;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05;
+  renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(34,1,0.5,800);
+  const TY=26;
+  const controls=new THREE.OrbitControls(camera,canvas);
+  controls.target.set(0,TY,1); controls.enableDamping=true; controls.minDistance=30; controls.maxDistance=220;
+  controls.maxPolarAngle=Math.PI*0.52; controls.autoRotate=true; controls.autoRotateSpeed=1.0; controls.enablePan=false;
+
+  scene.add(new THREE.HemisphereLight(0xffffff,0x2a2f36,0.6));
+  const key=new THREE.DirectionalLight(0xffffff,1.15); key.position.set(42,78,66); key.castShadow=true;
+  key.shadow.mapSize.set(2048,2048); Object.assign(key.shadow.camera,{left:-46,right:46,top:60,bottom:-12,near:20,far:220}); key.shadow.bias=-0.0006;
+  scene.add(key);
+  const rim=new THREE.DirectionalLight(0xffd2a0,0.45); rim.position.set(-60,45,-60); scene.add(rim);
+  const inner=new THREE.PointLight(0xffa040,1.2,40,2); inner.position.set(1,CY-2,-1); scene.add(inner);
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.ShadowMaterial({opacity:0.35}));
+  floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; scene.add(floor);
+
+  const MAT={};
+  for(const k in COL){
+    const c=COL[k], col=new THREE.Color(c.render||c.hex).convertSRGBToLinear();
+    MAT[k]=new THREE.MeshStandardMaterial({color:col,roughness:c.trans?0.12:(k==='gold'?0.3:(k==='black'?0.6:0.34)),metalness:k==='gold'?0.35:0,
+      transparent:!!c.trans,opacity:c.trans?0.72:1,depthWrite:!c.trans,
+      emissive:c.trans?col.clone().multiplyScalar(0.45):(k==='gold'?col.clone().multiplyScalar(0.12):new THREE.Color(0))});
+  }
+  const boxGeo=new THREE.BoxGeometry(1,1,1);
+  const studGeo=new THREE.CylinderGeometry(0.3,0.3,0.17,16);
+  const plateGeo=new THREE.CylinderGeometry(0.46,0.46,0.38,20);
+  const roundGeo=new THREE.CylinderGeometry(0.47,0.47,1,20);
+  const slopeGeoCache={};
+  function slopeGeo(S){ const T=S.T, key=T.id+S.s; if(slopeGeoCache[key]) return slopeGeoCache[key];
+    const F=T.W-T.RN, g=0.025, pts=T.inv?[[0,0],[F,0],[T.W,T.h],[0,T.h]]:[[0,0],[T.W,0],[F,T.h],[0,T.h]];
+    const sh=new THREE.Shape(); pts.forEach(([u,v],n)=>{ const x=(S.s>0?u:T.W-u), px=Math.min(Math.max(x,g),T.W-g), py=Math.min(Math.max(v*P,0.015),T.h*P-0.015); n?sh.lineTo(px,py):sh.moveTo(px,py); });
+    const geo=new THREE.ExtrudeGeometry(sh,{depth:0.95,bevelEnabled:false}); slopeGeoCache[key]=geo; return geo; }
+
+  function makePlaque(){
+    const cv=document.createElement('canvas'); cv.width=1536; cv.height=128;
+    const g=cv.getContext('2d');
+    g.fillStyle='#12171B'; g.fillRect(0,0,1536,128);
+    g.fillStyle='#F7931A'; g.fillRect(0,0,12,128);
+    g.textBaseline='middle';
+    g.fillStyle='#F2F3F2'; g.font='800 64px "Bricolage Grotesque", Arial, sans-serif'; g.fillText('BITCOIN',52,66);
+    g.fillStyle='#F7931A'; g.font='600 28px "JetBrains Mono", monospace'; g.fillText('BLOCK 0  ·  03 JAN 2009',400,44);
+    g.fillStyle='#AEB6BE'; g.font='italic 400 26px Georgia, "Times New Roman", serif'; g.fillText('“Chancellor on brink of second bailout for banks”',400,88);
+    const tex=new THREE.CanvasTexture(cv); tex.encoding=THREE.sRGBEncoding; tex.anisotropy=8;
+    const grp=new THREE.Group();
+    const base=new THREE.Mesh(new THREE.BoxGeometry(24,0.3,2),MAT.black); base.castShadow=true;
+    const face=new THREE.Mesh(new THREE.PlaneGeometry(23.9,1.9),new THREE.MeshStandardMaterial({map:tex,roughness:0.4}));
+    face.rotation.x=-Math.PI/2; face.position.y=0.151;
+    grp.add(base,face);
+    const th=M.PLAQUE.angle*Math.PI/180, pz=M.PLAQUE.baseK-0.4-ZC, py=M.STANDROWS*P+0.4+0.3;   // hinge axis (bases sit on a 1×2 riser plate)
+    grp.rotation.x=th; grp.position.set(0, py+0.75*Math.cos(th)+1.4*Math.sin(th), pz+0.75*Math.sin(th)-1.4*Math.cos(th));
+    return grp;
+  }
+  let plaque=null, root=null;
+  // the ₿: studs-forward panel of white plates (3 layers) and tiles, drawn from the fitted part outlines
+  const panelCache={};
+  function panelGroup(withTiles){
+    const key=withTiles?'t':'s'; if(panelCache[key]) return panelCache[key];
+    const g=new THREE.Group(), mat=MAT.white;
+    for(const q of PANEL.pieces){
+      if(q.layer===4&&!withTiles) continue;
+      const pts=q.poly.slice(0,-1); let cx=0,cy=0; pts.forEach(([x,y])=>{cx+=x;cy+=y;}); cx/=pts.length; cy/=pts.length;
+      const sh=new THREE.Shape(); pts.forEach(([x,y],n)=>{ const px=cx+(x-cx)*0.985, py=cy+(y-cy)*0.985; n?sh.lineTo(px,py):sh.moveTo(px,py); });
+      const geo=new THREE.ExtrudeGeometry(sh,{depth:0.37,bevelEnabled:false});
+      const mesh=new THREE.Mesh(geo,mat); mesh.position.z=(q.zfront-0.4)-ZC+0.015; mesh.castShadow=true; mesh.receiveShadow=true; g.add(mesh);
+    }
+    panelCache[key]=g; return g; }
+
+  function rebuild(){
+    if(root){ scene.remove(root); root.children.forEach(o=>{ if(o.isInstancedMesh&&o.dispose) o.dispose(); }); }
+    root=new THREE.Group(); scene.add(root);
+    const lim=st.layer*3;
+    const show=o=>o.y0<lim && !(st.cut&&(o.g==='front'||o.g==='relief'||o.g==='backing'));
+    const vis=pieces.filter(show);
+    const dummy=new THREE.Object3D(), by={};
+    const isRound=p=>p.kind==='brick'&&p.c==='gold', rounds=vis.filter(isRound);
+    for(const p of vis.filter(p=>p.kind==='slope')){ const mesh=new THREE.Mesh(slopeGeo(p.slope),MAT.white); mesh.position.set(p.i0-OX,p.y0*P,p.k0-ZC+0.025); mesh.castShadow=true; mesh.receiveShadow=true; root.add(mesh); }
+    vis.forEach(p=>{ if(!isRound(p)&&p.kind!=='slope') (by[p.c]=by[p.c]||[]).push(p); });
+    const addInst=(geo,c,arr,fn)=>{ const mesh=new THREE.InstancedMesh(geo,MAT[c],arr.length); arr.forEach((o,n)=>{ fn(o); dummy.updateMatrix(); mesh.setMatrixAt(n,dummy.matrix); }); mesh.castShadow=!COL[c].trans; mesh.receiveShadow=!COL[c].trans; if(COL[c].trans) mesh.renderOrder=2; root.add(mesh); };
+    const gap=0.05;
+    for(const c in by) addInst(boxGeo,c,by[c],p=>{ dummy.position.set(p.i0+p.w/2-OX,(p.y0+p.h/2)*P,p.k0+p.d/2-ZC); dummy.scale.set(p.w-gap,p.h*P-0.03,p.d-gap); });
+    if(rounds.length) addInst(roundGeo,'gold',rounds,p=>{ dummy.position.set(p.i0+.5-OX,(p.y0+p.h/2)*P,p.k0+.5-ZC); dummy.scale.set(1,p.h*P-0.03,1); });
+    if(st.tiles){
+      const tv={}; tiles.filter(t=>t.y0<=lim&&show({y0:t.y0-1,g:t.g})).forEach(t=>(tv[t.c]=tv[t.c]||[]).push(t));
+      for(const c in tv) addInst(boxGeo,c,tv[c],t=>{ dummy.position.set(t.i0+t.w/2-OX,(t.y0+0.5)*P,t.k0+t.d/2-ZC); dummy.scale.set(t.w-0.06,P-0.03,t.d-0.06); });
+    } else {
+      const occ=new Set(); vis.forEach(p=>{ for(let a=0;a<p.w;a++)for(let d=0;d<p.d;d++)for(let r=p.y0;r<p.y0+p.h;r++) occ.add((p.i0+a)+','+r+','+(p.k0+d)); });
+      const sv={};
+      for(const p of vis) if(p.kind!=='slope') for(let a=0;a<p.w;a++)for(let d=0;d<p.d;d++){ const i=p.i0+a,k=p.k0+d,top=p.y0+p.h; if(occ.has(i+','+top+','+k)) continue; (sv[p.c]=sv[p.c]||[]).push([i,top,k]); }
+      for(const c in sv) addInst(studGeo,c,sv[c],([i,y,k])=>{ dummy.position.set(i+.5-OX,y*P+0.085,k+.5-ZC); dummy.scale.set(1,1,1); });
+    }
+    const mv={}; MEM.filter(m=>m.y<lim).forEach(m=>(mv[m.c]=mv[m.c]||[]).push(m));
+    for(const c in mv) addInst(plateGeo,c,mv[c],m=>{ dummy.position.set(m.i+.5-OX+m.jit,(m.y+0.5)*P+(st.tiles?0:0.17),m.k+.5-ZC); dummy.scale.set(1,1,1); });
+    if(st.layer>=3){ if(!plaque) plaque=makePlaque(); root.add(plaque); }
+    if(st.layer===COURSES&&!st.cut) root.add(panelGroup(st.tiles));
+    labels(); tag();
+  }
+
+  const VIEWS={front:[0,30,112],angle:[64,46,86],back:[-12,34,-104]};
+  let tween=null;
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function fit(){ const a=canvas.clientWidth/canvas.clientHeight; return Math.max(1,1.05/a); }
+  function goView(v,instant){
+    st.view=v; const p=VIEWS[v], s=fit(), to=new THREE.Vector3(p[0]*s,TY+(p[1]-TY)*s,p[2]*s);
+    ['vFront','vAngle','vBack'].forEach(id=>$(id).setAttribute('aria-pressed',String(id==='v'+v[0].toUpperCase()+v.slice(1))));
+    if(instant){ camera.position.copy(to); controls.update(); } else tween={from:camera.position.clone(),to,t0:performance.now(),dur:reduce?1:800};
+    tag();
+  }
+  function resize(){ const w=canvas.clientWidth,h=canvas.clientHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); }
+  window.addEventListener('resize',resize);
+
+  $('vFront').onclick=()=>goView('front'); $('vAngle').onclick=()=>goView('angle'); $('vBack').onclick=()=>goView('back');
+  $('tCut').onclick=e=>{ st.cut=!st.cut; e.currentTarget.setAttribute('aria-pressed',st.cut); rebuild(); };
+  $('tTiles').onclick=e=>{ st.tiles=!st.tiles; e.currentTarget.setAttribute('aria-pressed',st.tiles); rebuild(); renderParts(); };
+  $('tSpin').onclick=e=>{ st.spin=!st.spin; controls.autoRotate=st.spin; e.currentTarget.setAttribute('aria-pressed',st.spin); };
+  const slider=$('layer'); slider.max=COURSES; slider.value=COURSES;
+  slider.oninput=()=>{ st.layer=+slider.value; rebuild(); };
+  canvas.addEventListener('pointerdown',()=>{ tween=null; });
+
+  resize(); goView('angle',true); rebuild(); renderParts();
+  if(document.fonts) document.fonts.ready.then(()=>{ plaque=null; rebuild(); });
+  if(reduce){ controls.autoRotate=false; st.spin=false; $('tSpin').setAttribute('aria-pressed','false'); }
+  function frame(t){
+    if(tween){ const p=Math.min(1,(t-tween.t0)/tween.dur), e=1-Math.pow(1-p,3); camera.position.lerpVectors(tween.from,tween.to,e); if(p>=1) tween=null; }
+    if(!reduce){ MAT.tClear.emissiveIntensity=1+0.9*Math.sin(t/420); inner.intensity=1.1+0.3*Math.sin(t/700); }
+    controls.update(); renderer.render(scene,camera); requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>

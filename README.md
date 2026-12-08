@@ -2,18 +2,26 @@
 
 Brick-built Bitcoin models. The instructions, parts lists and design files are free for personal, non-commercial use.
 
-This repository is the home of the project and will also serve [bitcoinbrix.com](https://bitcoinbrix.com).
+Designed by Alistair (Bitcoin Brix). This repository is the home of the project and will also serve [bitcoinbrix.com](https://bitcoinbrix.com).
 
 ## Genesis Coin
 
-A brick-built Bitcoin coin for display, around 2,500 pieces.
+A brick-built Bitcoin coin for display, around 2,500 pieces. Everything is in [`genesis-coin/`](genesis-coin/).
 
-| Version | Pieces | Status |
-|---|---|---|
-| alpha 1 | 2,667 | Built |
-| alpha 2 | 2,539 | Roof section built; the rest is designed and checked on screen, not yet built |
+| Version | Pieces | Status | 3D design page |
+|---|---|---|---|
+| [alpha 1](genesis-coin/alpha1/) | 2,667 | Built | [Open](https://bitcoinbrix.github.io/genesis-coin/alpha1/bitcoin-genesis-coin-alpha1-design.html) |
+| [alpha 1 roof kit](genesis-coin/alpha1-roof-kit/) | 159 | Built, on the alpha 1 model | |
+| [alpha 2](genesis-coin/alpha2/) | 2,539 | Roof section built; the rest is designed and checked on screen, not yet built | [Open](https://bitcoinbrix.github.io/genesis-coin/alpha2/bitcoin-genesis-coin-alpha2-design.html) |
 
-The building instructions, parts lists and LDraw model are being prepared and will be added here. These are alpha designs, so expect changes.
+Each folder has the design page (3D viewer and parts list) and a BrickLink wanted list. The building instructions and the Studio / LDraw model files are still to be added. These are alpha designs, so expect changes.
+
+### Notes from the first build
+
+- The roof section was too fragile in alpha 1: pieces at the top of the rim were held by a single point of contact. I rebuilt it to the alpha 2 roof, which is what the [roof kit](genesis-coin/alpha1-roof-kit/) does.
+- I added a brace to steady the tower of blocks: one Orange 1×6 plate from a tower block to the wall. It works, but it could be improved.
+
+The full list of problems found on the first build is in [alpha 1](genesis-coin/alpha1/); what alpha 2 changes in response is in [alpha 2](genesis-coin/alpha2/).
 
 ## Licence
 
